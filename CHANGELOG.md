@@ -6,6 +6,7 @@
 
 - **Google Antigravity 只能通过官方 Antigravity CLI 使用**：Google 的 [Antigravity 服务条款](https://antigravity.google/terms) 第 6 条禁止在官方程序之外使用 Antigravity 的 OAuth 令牌，只允许以无头模式、ACP 等方式调用未经修改的 Antigravity 程序。原来的 **Google Antigravity** 服务商（直连 Cloud Code Assist、OAuth 登录、项目引导、额度查询）已删除，改为 **Antigravity CLI** 服务商，通过运行 SillyTavern 的机器上的 `agy` 调用，没有直连 OAuth 开关。`agy` 需要自行安装：找不到时登录行会显示 **安装 Antigravity CLI** 链接，网关的错误信息也会给出安装地址。**升级后会删除已保存的 Google Antigravity 与 Gemini CLI 登录凭据**；使用这两个服务商模型的连接配置需要改选 Antigravity CLI 的模型。
 - **移除 Gemini CLI 服务商**：Google 已在 2026 年 6 月停止 Gemini CLI 对个人账号的服务，OMP 也已移除该服务商。企业或 API 密钥用户请用 **Google** 服务商填写 Google AI Studio 的 API 密钥。
+- **Antigravity CLI 改走官方 ACP 接口，同一段聊天只发送新消息**：OMTP 不再每次请求启动一次 `agy`，而是常驻运行 `agy acp`（Google 为第三方界面提供的接口），系统提示词通过 agy 的会话选项追加。聊天只是往后追加消息时沿用 agy 里的会话，只发送新的用户消息，响应更快、更容易命中提示词缓存；重新生成、滑动换回复、编辑历史、系统提示词变化或续写时新开会话并发送整段对话。推理强度映射到 agy 的思考等级，`agy models` 中按思考等级拆开的模型合并为一个。现在支持内嵌图片。
 - **目录更新到 OMP 最新版**：共 116 个服务商、6170 个模型。新增 Antigravity CLI、Kimi Code（Global）、Chutes、Refuseless、Verda、ArkaneCloud、Bifrost（本地网关，默认 `http://localhost:8080/v1`）、Modal，以及 Anthropic 一年期令牌登录（存入 Anthropic）。Kiro（私有协议）、Liquid AI 与 Nace（评测用接口）只列出，不能调用。
 - **性格评分更新**：AA-PersonalityBench 2026-12-05 数据，覆盖 80 个模型（原 43 个）。AA 只按推理强度分别评测的模型（如 Grok 4.6 xhigh、Claude Opus 4.6 adaptive）取最强的一档；目录中的预览版模型（如 ERNIE 5.5 Flash Preview）在 AA 只有正式版数据时使用正式版评分。
 

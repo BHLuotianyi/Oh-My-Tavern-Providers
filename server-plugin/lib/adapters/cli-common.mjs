@@ -2,11 +2,12 @@
  * Shared runtime for adapters that drive a vendor's official CLI instead of
  * calling its API with a borrowed subscription token (`cli-routes.mjs`).
  *
- * Each request spawns the CLI once: the OpenAI messages are rendered into a
- * single prompt (the CLIs keep their own sessions, SillyTavern resends the
- * whole chat every time), the CLI's NDJSON events are normalized by a
- * per-adapter parser, and the result is returned as an OpenAI chat completion,
- * streamed or not. Sampling parameters (temperature, top_p, stop, max tokens)
+ * One-shot CLIs (`claude`) spawn once per request: the OpenAI messages are
+ * rendered into a single prompt (SillyTavern resends the whole chat every
+ * time), the CLI's NDJSON events are normalized by a per-adapter parser, and
+ * the result is returned as an OpenAI chat completion, streamed or not. Agents
+ * that keep a session (`agy acp`) feed the same response builder with events
+ * of their own. Sampling parameters (temperature, top_p, stop, max tokens)
  * have no CLI equivalent and are not forwarded.
  */
 import { spawn } from 'node:child_process';
@@ -73,21 +74,29 @@ function argumentsText(value) {
 }
 
 /**
- * Render OpenAI messages into one prompt: all system/developer text becomes
- * the system prompt (as the HTTP adapters do), and the turns become a tagged
- * transcript with an instruction to write the next assistant turn.
+ * Split OpenAI messages the way every CLI adapter sees them: all
+ * system/developer text becomes the system prompt (as the HTTP adapters do),
+ * and each user/assistant turn keeps its text and image blocks.
  * @param {any[]} messages
- * @returns {Prompt|null} null when there is no user/assistant content
+ * @returns {{system:string, turns:{role:'user'|'assistant', content:PromptBlock[]}[]}}
  */
-export function renderPrompt(messages) {
+export function chatTurns(messages) {
     const { system, turns } = normalizeTurns(messages, {
         mapText: (text) => ({ type: 'text', text }),
         mapImage: (_part, url) => imageBlock(url),
         mapToolCall: (call) => ({ type: 'text', text: `[called tool ${call.name}: ${argumentsText(call.rawArguments)}]` }),
         mapToolResult: (result) => ({ type: 'text', text: `[tool ${result.name || result.toolCallId || 'result'} returned: ${result.content}]` }),
     });
-    if (turns.length === 0) return null;
+    return { system: system.join('\n\n'), turns };
+}
 
+/**
+ * The turns as a tagged transcript with an instruction to write the next
+ * assistant turn (or to continue an unfinished one).
+ * @param {{role:string, content:PromptBlock[]}[]} turns non-empty
+ * @returns {PromptBlock[]}
+ */
+export function transcriptBlocks(turns) {
     /** @type {PromptBlock[]} */
     const blocks = [];
     const pushText = (text) => {
@@ -105,7 +114,19 @@ export function renderPrompt(messages) {
         }
         pushText(`\n</${turn.role}>\n`);
     }
-    return { system: system.join('\n\n'), blocks };
+    return blocks;
+}
+
+/**
+ * Render OpenAI messages into one prompt: the system prompt plus the turns
+ * as a transcript (`transcriptBlocks`).
+ * @param {any[]} messages
+ * @returns {Prompt|null} null when there is no user/assistant content
+ */
+export function renderPrompt(messages) {
+    const { system, turns } = chatTurns(messages);
+    if (turns.length === 0) return null;
+    return { system, blocks: transcriptBlocks(turns) };
 }
 
 /**
@@ -247,7 +268,7 @@ function quoteWindowsArg(value) {
  * @param {string[]} args
  * @param {{cwd:string, env:Record<string, string|undefined>}} options
  */
-function spawnCli(executable, args, { cwd, env }) {
+export function spawnCli(executable, args, { cwd, env }) {
     const viaShell = process.platform === 'win32' && /\.(?:cmd|bat)$/i.test(executable);
     return spawn(
         viaShell ? quoteWindowsArg(executable) : executable,
@@ -257,9 +278,10 @@ function spawnCli(executable, args, { cwd, env }) {
 }
 
 /**
+ * Ask a CLI to exit, killing it if it lingers.
  * @param {import('node:child_process').ChildProcess} child
  */
-function terminate(child) {
+export function terminate(child) {
     if (child.exitCode !== null || child.signalCode !== null) return;
     child.kill();
     setTimeout(() => {
@@ -342,10 +364,6 @@ function toOpenAIUsage(usage) {
 /**
  * Run a CLI request and translate it into an OpenAI chat completion.
  *
- * Errors that arrive before any text become a plain HTTP error so SillyTavern
- * shows the CLI's message (for example "not logged in"); later errors end the
- * stream with an error frame.
- *
  * @param {object} options
  * @param {any} options.req OpenAI chat request
  * @param {any} options.ctx adapter ctx (`model`, `signal`)
@@ -372,7 +390,26 @@ export async function runCliChat({ req, ctx, label, executable, args, env, cwd, 
             code: 'cli_spawn_failed',
         });
     }
-    const { events, stop } = run;
+    return eventsResponse({ req, ctx, label, events: run.events, stop: run.stop, cleanup });
+}
+
+/**
+ * Translate normalized CLI events into an OpenAI chat completion.
+ *
+ * Errors that arrive before any text become a plain HTTP error so SillyTavern
+ * shows the CLI's message (for example "not logged in"); later errors end the
+ * stream with an error frame.
+ *
+ * @param {object} options
+ * @param {any} options.req OpenAI chat request
+ * @param {any} options.ctx adapter ctx (`model`, `signal`)
+ * @param {string} options.label
+ * @param {AsyncGenerator<CliEvent>} options.events ends with an `end` event
+ * @param {() => void} options.stop abandons the turn (client went away)
+ * @param {() => Promise<unknown>} [options.cleanup] runs once the turn is over
+ * @returns {Promise<Response>}
+ */
+export async function eventsResponse({ req, ctx, label, events, stop, cleanup = async () => {} }) {
     const model = ctx?.model || '';
 
     /** @type {CliEvent[]} */
@@ -381,7 +418,7 @@ export async function runCliChat({ req, ctx, label, executable, args, env, cwd, 
     let failure = null;
     try {
         // Pull by hand: breaking a `for await` would close the generator and
-        // kill the CLI before the rest of the reply is read.
+        // end the turn before the rest of the reply is read.
         while (true) {
             const next = await events.next();
             if (next.done) break;

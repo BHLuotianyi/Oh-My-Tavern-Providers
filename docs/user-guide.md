@@ -86,8 +86,10 @@ Anthropic（Claude Pro/Max）和 Google Antigravity 默认通过运行 SillyTave
 
 - 登录行显示“通过 …”时，表示已找到对应工具。点击刷新模型可以检查登录状态；Claude Code 未登录时，该行会标为不可用。
 - 工具必须在 SillyTavern 进程的 `PATH` 中，也可以用 `OMTP_CLAUDE_PATH`、`OMTP_AGY_PATH` 指定完整路径。以 systemd 等服务方式运行时，`PATH` 往往不含 `~/.local/bin`，OMTP 会额外查找这些常见安装目录。
-- 每次请求都会启动一次该工具：工具运行在 `data/omtp/cli/` 下的空目录中，内置工具、项目记忆、插件和 MCP 全部关闭，聊天的系统提示词替换掉工具自带的编程提示词。Antigravity CLI 没有替换系统提示词的参数，因此 OMTP 会写入 `~/.gemini/config/agents/omtp-chat.md` 这个自定义 agent，系统提示词改为随消息发送。
-- 温度、top_p、停止词和输出上限无法传给这些工具，不会生效。推理强度会映射到 `--effort`。Antigravity CLI 只接受文本，带图片的请求会被拒绝。
+- 两个工具都运行在 `data/omtp/cli/` 下的空目录中，内置工具、项目记忆、插件和 MCP 全部关闭，聊天的系统提示词替换掉工具自带的编程提示词。
+- Claude Code 每次请求启动一次，整段对话随请求发送。
+- Antigravity CLI 以官方的 ACP 接口（`agy acp`）常驻运行，OMTP 写入 `~/.gemini/config/agents/omtp-chat.md` 这个自定义 agent，并通过 agy 的会话选项追加系统提示词。同一段聊天只是往后追加消息时，OMTP 沿用 agy 里的会话，只发送新的用户消息，响应更快，也更容易命中提示词缓存。重新生成、滑动换回复、编辑或删除历史消息、修改系统提示词（包括随对话变化的世界书、作者注释）、续写上一条回复时，会新开会话并发送整段对话。会话闲置 30 分钟后关闭，`agy` 进程闲置 10 分钟后退出。
+- 温度、top_p、停止词和输出上限无法传给这些工具，不会生效。推理强度对 Claude Code 映射到 `--effort`，对 Antigravity CLI 映射到它提供的思考等级（最高为“Extra”）。Antigravity CLI 支持内嵌图片（`data:`），不支持图片链接。
 - 用量标签页不显示这些服务商的额度。
 - Anthropic 已保存或在 SillyTavern 中填写的普通 API 密钥（非订阅令牌）仍直接调用 Anthropic API，不经过 Claude Code。
 

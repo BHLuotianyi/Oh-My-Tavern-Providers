@@ -86,8 +86,10 @@ Anthropic (Claude Pro/Max) and Google Antigravity run by default through the ven
 
 - A row that reads "Via …" has found the tool. Refreshing the model list checks the sign-in; a signed-out Claude Code marks the row unusable.
 - The tool must be on the SillyTavern process's `PATH`, or named with `OMTP_CLAUDE_PATH` or `OMTP_AGY_PATH`. Services (systemd and the like) often run without `~/.local/bin` on `PATH`, so OMTP also checks the usual install folders.
-- Each request starts the tool once. It runs in an empty folder under `data/omtp/cli/` with its built-in tools, project memory, plugins and MCP servers off, and the chat's system prompt replaces its coding prompt. Antigravity CLI has no system-prompt option, so OMTP writes a custom agent to `~/.gemini/config/agents/omtp-chat.md` and sends the system prompt with the message instead.
-- Temperature, top_p, stop sequences and output limits cannot be passed to these tools and do not apply. Reasoning effort maps to `--effort`. Antigravity CLI takes text only; requests with images are rejected.
+- Both tools run in an empty folder under `data/omtp/cli/` with their built-in tools, project memory, plugins and MCP servers off, and the chat's system prompt replaces their coding prompt.
+- Claude Code starts once per request and receives the whole chat each time.
+- Antigravity CLI stays running behind its official ACP interface (`agy acp`). OMTP writes a custom agent to `~/.gemini/config/agents/omtp-chat.md` and appends the system prompt through agy's session option. While a chat only grows by new messages, OMTP keeps its agy session and sends just the new user message, which answers sooner and hits the prompt cache more often. A regenerate, a swipe, an edited or deleted message, a changed system prompt (including lorebook entries and author's notes that move with the chat) or continuing the last reply opens a new session with the whole chat. Sessions close after 30 idle minutes, and the `agy` process exits after 10 idle minutes.
+- Temperature, top_p, stop sequences and output limits cannot be passed to these tools and do not apply. Reasoning effort maps to `--effort` for Claude Code and to Antigravity CLI's thinking levels (up to "Extra"). Antigravity CLI accepts inline (`data:`) images but not image links.
 - The Usage tab does not show quotas for these providers.
 - A plain Anthropic API key (not a subscription token), stored in OMTP or SillyTavern, still calls the Anthropic API directly, not Claude Code.
 

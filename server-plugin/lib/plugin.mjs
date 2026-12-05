@@ -25,6 +25,7 @@ import { UsageStats } from './stats.mjs';
 import { checkTrustedClient } from './client-guard.mjs';
 import { validateBaseUrl } from './catalog-safety.mjs';
 import { ensureStatsServer, statsServerStatus, stopStatsServer } from './stats-server.mjs';
+import { closeAgents } from './adapters/agy-cli.mjs';
 import {
     cancelLogin,
     describeSession,
@@ -1131,6 +1132,7 @@ export async function init(router, pluginHost) {
 
 export async function exit() {
     stopStatsServer();
+    closeAgents();
     await state?.stats.flush();
     if (!state) return;
     try {
