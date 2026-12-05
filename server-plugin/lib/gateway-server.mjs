@@ -16,7 +16,7 @@ import { openAIErrorEnvelope } from './sse.mjs';
 import { describeFetchFailure } from './proxy-fetch.mjs';
 import { log, logError } from './redact.mjs';
 import { getAdapter } from './adapters/index.mjs';
-import { applyCliRoute } from './cli-routes.mjs';
+import { applyCliRoute, supportsLegacyOAuth } from './cli-routes.mjs';
 import { createUsageTap, tokensFromOpenAIUsage } from './stats.mjs';
 import { acquireGatewayPort } from './gateway-ports.mjs';
 import { isLoopbackHostHeader } from './net-hosts.mjs';
@@ -366,8 +366,11 @@ export class GatewayServer {
             return null;
         }
         if (resolved.cli && !resolved.cli.path) {
+            const legacy = supportsLegacyOAuth(resolved.id)
+                ? `, or turn on the original direct OAuth sign-in for ${resolved.label || ref.provider}`
+                : '';
             res.status(503).json(openAIErrorEnvelope(
-                `${resolved.cli.label} (\`${resolved.cli.command}\`) is not installed on the machine running SillyTavern; install it and sign in there, or turn on the original direct OAuth sign-in for ${resolved.label || ref.provider}`,
+                `${resolved.cli.label} (\`${resolved.cli.command}\`) is not installed on the machine running SillyTavern; install it from ${resolved.cli.installUrl} and sign in there${legacy}`,
                 'invalid_request_error',
                 'cli_not_found',
             ));

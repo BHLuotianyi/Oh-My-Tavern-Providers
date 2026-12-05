@@ -8,7 +8,6 @@ export const ADAPTER_IDS = Object.freeze([
     'anthropic',
     'google',
     'google-vertex',
-    'antigravity',
     'responses',
     'azure-responses',
     'bedrock',

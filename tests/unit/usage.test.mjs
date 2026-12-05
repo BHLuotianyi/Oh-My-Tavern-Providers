@@ -33,27 +33,6 @@ test('codex usage maps rate-limit windows to used percentages', async () => {
     assert.equal(calls[0].headers['ChatGPT-Account-Id'], 'acc-1');
 });
 
-test('antigravity usage combines group and window names', async () => {
-    clearUsageCache();
-    const doFetch = async () => json({
-        groups: [
-            {
-                displayName: 'Gemini Models',
-                buckets: [
-                    { bucketId: 'gemini-weekly', window: 'weekly', remainingFraction: 0.625, resetTime: '2026-10-31T05:49:05Z' },
-                    { bucketId: 'gemini-5h', window: '5h', remainingFraction: 1 },
-                ],
-            },
-        ],
-    });
-    const usage = await fetchProviderUsage('google-antigravity', { apiKey: '{"access":"tok"}' }, { doFetch });
-    assert.equal(usage.ok, true);
-    assert.equal(usage.windows[0].label, 'Gemini Models · Weekly');
-    assert.equal(usage.windows[0].usedPercent, 37.5);
-    assert.equal(usage.windows[1].label, 'Gemini Models · Five hour');
-    assert.equal(usage.windows[1].usedPercent, 0);
-});
-
 test('providers without an adapter or credentials report why', async () => {
     clearUsageCache();
     assert.equal(USAGE_PROVIDERS.has('openrouter'), false);

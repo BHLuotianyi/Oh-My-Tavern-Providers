@@ -15,7 +15,6 @@ import { loginEnv, policyValue, resolveOAuthClient } from './oauth-clients.mjs';
 import { describeFetchFailure } from './proxy-fetch.mjs';
 import { logError } from './redact.mjs';
 
-const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const ANTHROPIC_TOKEN_URL = 'https://api.anthropic.com/v1/oauth/token';
 const REFRESH_SKEW_MS = 300_000;
 
@@ -25,9 +24,7 @@ const REFRESH_SKEW_MS = 300_000;
  * see `oauth-clients.mjs` for how they are resolved locally.
  */
 export const OAUTH_PROVIDERS = Object.freeze({
-    'google-antigravity': { kind: 'google', requiresProject: true, needsSecret: true },
-    'google-gemini-cli': { kind: 'google', requiresProject: true, needsSecret: true },
-    anthropic: { kind: 'anthropic', requiresProject: false, needsSecret: false },
+    anthropic: { kind: 'anthropic' },
 });
 
 /**
@@ -71,41 +68,25 @@ async function refreshCredential(providerId, credential, doFetch, root = '', log
     const local = resolveOAuthClient(root, providerId);
     const spec = Object.hasOwn(OAUTH_PROVIDERS, providerId) ? OAUTH_PROVIDERS[providerId] : null;
     if (spec) {
-        // Providers whose client id ships in the catalog (a public app identifier)
-        // refresh without any local configuration; Google-family ones never do.
+        // The client id ships in the catalog (a public app identifier), so
+        // these refresh without any local configuration.
         const clientId = local.clientId || policyValue(login?.clientId);
-        const clientSecret = local.clientSecret || policyValue(login?.clientSecret);
-        if (!clientId || (spec.needsSecret && !clientSecret)) {
+        if (!clientId) {
             throw new Error(
                 `OAuth client credentials for ${providerId} are not configured; `
                 + 'add them to data/omtp/oauth-clients.json or the matching environment variables (see docs/gateway.md).',
             );
         }
-        let response;
-        if (spec.kind === 'google') {
-            response = await doFetch(GOOGLE_TOKEN_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({
-                    grant_type: 'refresh_token',
-                    refresh_token: credential.refresh,
-                    client_id: clientId,
-                    client_secret: clientSecret,
-                }).toString(),
-                signal: AbortSignal.timeout(20_000),
-            });
-        } else {
-            response = await doFetch(ANTHROPIC_TOKEN_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'anthropic-beta': 'oauth-2025-04-20',
-                    'User-Agent': `anthropic-sdk-typescript/${CLAUDE_CODE_SDK_VERSION} userOAuthProvider`,
-                },
-                body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: credential.refresh, client_id: clientId }),
-                signal: AbortSignal.timeout(20_000),
-            });
-        }
+        const response = await doFetch(ANTHROPIC_TOKEN_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'anthropic-beta': 'oauth-2025-04-20',
+                'User-Agent': `anthropic-sdk-typescript/${CLAUDE_CODE_SDK_VERSION} userOAuthProvider`,
+            },
+            body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: credential.refresh, client_id: clientId }),
+            signal: AbortSignal.timeout(20_000),
+        });
         if (!response.ok) {
             const text = await response.text().catch(() => '');
             throw new Error(`OAuth refresh for ${providerId} failed: HTTP ${response.status} ${text.slice(0, 200)}`);

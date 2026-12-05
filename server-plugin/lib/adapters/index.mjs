@@ -12,7 +12,6 @@ const LOADERS = {
     anthropic: () => import('./anthropic.mjs'),
     google: () => import('./google.mjs'),
     'google-vertex': () => import('./google-vertex.mjs'),
-    antigravity: () => import('./antigravity.mjs'),
     responses: () => import('./responses.mjs'),
     'azure-responses': () => import('./azure-responses.mjs'),
     bedrock: () => import('./bedrock.mjs'),
@@ -21,7 +20,6 @@ const LOADERS = {
     // ADAPTER_IDS: a stored provider config cannot select them.
     'claude-cli': () => import('./claude-cli.mjs'),
     'agy-cli': () => import('./agy-cli.mjs'),
-    'gemini-cli': () => import('./gemini-cli.mjs'),
 };
 
 /** @type {Map<string, any|null>} */

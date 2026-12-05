@@ -1,13 +1,14 @@
 /**
  * Subscription providers whose vendors only allow their own clients.
  *
- * Google forbids third-party tools from reusing Gemini CLI / Antigravity OAuth,
- * and Anthropic forbids third-party apps from collecting Claude.ai credentials
- * or presenting themselves as Claude Code. By default these providers therefore
- * run the vendor's official CLI as a subprocess: the CLI owns sign-in and
- * transport, and OMTP never sees the subscription token.
+ * Google allows its Antigravity subscription only through the unmodified
+ * Antigravity runtime, and Anthropic forbids third-party apps from collecting
+ * Claude.ai credentials or presenting themselves as Claude Code. These
+ * providers therefore run the vendor's official CLI, installed by the user, as
+ * a subprocess: the CLI owns sign-in and transport, and OMTP never sees the
+ * subscription token.
  *
- * The original direct OAuth transport stays available behind the per-provider
+ * Anthropic keeps its original direct OAuth transport behind the per-provider
  * `legacyOAuth` switch, off unless the user turns it on.
  */
 import fs from 'node:fs';
@@ -17,15 +18,32 @@ import { parseStructuredCredential } from './oauth.mjs';
 import { legacyOAuthEnabled } from './provider-config.mjs';
 
 /**
- * @typedef {{adapter:string, command:string, envPath:string, label:string, apiKeys:boolean}} CliRoute
+ * @typedef {{adapter:string, command:string, envPath:string, label:string, apiKeys:boolean, legacyOAuth:boolean, installUrl:string}} CliRoute
  * `apiKeys`: the provider also takes plain API keys, which keep the direct API.
+ * `legacyOAuth`: the user may switch back to the direct OAuth transport.
+ * `installUrl`: the vendor's install guide, shown while the CLI is missing.
  */
 
 /** @type {Readonly<Record<string, Readonly<CliRoute>>>} */
 export const CLI_ROUTES = Object.freeze({
-    anthropic: Object.freeze({ adapter: 'claude-cli', command: 'claude', envPath: 'OMTP_CLAUDE_PATH', label: 'Claude Code', apiKeys: true }),
-    'google-antigravity': Object.freeze({ adapter: 'agy-cli', command: 'agy', envPath: 'OMTP_AGY_PATH', label: 'Antigravity CLI', apiKeys: false }),
-    'google-gemini-cli': Object.freeze({ adapter: 'gemini-cli', command: 'gemini', envPath: 'OMTP_GEMINI_PATH', label: 'Gemini CLI', apiKeys: false }),
+    anthropic: Object.freeze({
+        adapter: 'claude-cli',
+        command: 'claude',
+        envPath: 'OMTP_CLAUDE_PATH',
+        label: 'Claude Code',
+        apiKeys: true,
+        legacyOAuth: true,
+        installUrl: 'https://docs.claude.com/en/docs/claude-code/setup',
+    }),
+    'antigravity-cli': Object.freeze({
+        adapter: 'agy-cli',
+        command: 'agy',
+        envPath: 'OMTP_AGY_PATH',
+        label: 'Antigravity CLI',
+        apiKeys: false,
+        legacyOAuth: false,
+        installUrl: 'https://antigravity.google/docs/install?tab=cli',
+    }),
 });
 
 /**
@@ -34,6 +52,15 @@ export const CLI_ROUTES = Object.freeze({
  */
 export function hasCliRoute(providerId) {
     return Object.hasOwn(CLI_ROUTES, String(providerId || ''));
+}
+
+/**
+ * Whether the provider offers the opt-in direct OAuth transport.
+ * @param {string} providerId
+ * @returns {boolean}
+ */
+export function supportsLegacyOAuth(providerId) {
+    return hasCliRoute(providerId) && CLI_ROUTES[String(providerId)].legacyOAuth;
 }
 
 /** Claude subscription tokens that are not structured OAuth blobs. */
@@ -146,7 +173,7 @@ export function clearCliLookupCache() {
  */
 export function applyCliRoute(resolved, root, env = process.env) {
     const route = CLI_ROUTES[String(resolved?.id || '')];
-    if (!route || legacyOAuthEnabled(resolved)) return resolved;
+    if (!route || (route.legacyOAuth && legacyOAuthEnabled(resolved))) return resolved;
     if (route.apiKeys && resolved.apiKey && !isSubscriptionCredential(resolved.apiKey)) return resolved;
     const executable = locateCli(route, env);
     return {
@@ -160,6 +187,7 @@ export function applyCliRoute(resolved, root, env = process.env) {
             command: route.command,
             label: route.label,
             path: executable,
+            installUrl: route.installUrl,
             workDir: path.join(root, 'cli', route.command),
             legacyCredential: resolved.keySource === 'omtp' && Boolean(resolved.apiKey),
         },

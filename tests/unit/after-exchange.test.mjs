@@ -237,63 +237,6 @@ test('muse-code-key explains an inactive subscription', async () => {
     );
 });
 
-test('google-gemini-cli-project keeps the project the account already has', async () => {
-    const calls = [];
-    const doFetch = async (url, init) => {
-        calls.push({ url: String(url), headers: init.headers });
-        return json({ currentTier: { id: 'standard-tier' }, cloudaicompanionProject: 'proj-9' });
-    };
-    const enriched = await applyAfterExchange('google-gemini-cli-project', credential(), {
-        provider: 'google-gemini-cli',
-        raw: { refresh_token: 'refresh' },
-        env: {},
-        fetch: doFetch,
-    });
-    assert.equal(enriched.projectId, 'proj-9');
-    assert.equal(calls[0].url, 'https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist');
-    assert.match(calls[0].headers['User-Agent'], /^GeminiCLI\//);
-    assert.equal(calls[0].headers['Client-Metadata'], 'ideType=IDE_UNSPECIFIED,platform=PLATFORM_UNSPECIFIED,pluginType=GEMINI');
-});
-
-test('google-gemini-cli-project preserves the stored project on refresh', async () => {
-    const enriched = await applyAfterExchange('google-gemini-cli-project', credential(), {
-        phase: 'refresh',
-        stored: { projectId: 'proj-stored' },
-        fetch: async () => { throw new Error('must not call the network'); },
-    });
-    assert.equal(enriched.projectId, 'proj-stored');
-});
-
-test('google-antigravity-project resolves the Cloud Code Assist project', async () => {
-    const calls = [];
-    const doFetch = async (url, init) => {
-        calls.push({ url: String(url), headers: init.headers });
-        return json({ currentTier: { id: 'free-tier' }, cloudaicompanionProject: 'proj-antigravity' });
-    };
-    const enriched = await applyAfterExchange('google-antigravity-project', credential(), {
-        provider: 'google-antigravity',
-        raw: { refresh_token: 'refresh' },
-        env: {},
-        fetch: doFetch,
-    });
-    assert.equal(enriched.projectId, 'proj-antigravity');
-    assert.equal(calls[0].url, 'https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist');
-    assert.match(calls[0].headers['User-Agent'], /^antigravity\/hub\//);
-    // A project without a paid tier is re-queried before discovery completes.
-    assert.ok(calls.length >= 2);
-    assert.ok(calls.every((call) => call.url.endsWith('/v1internal:loadCodeAssist')));
-});
-
-test('google-gemini-cli-project requires a refresh token at login', async () => {
-    await assert.rejects(
-        applyAfterExchange('google-gemini-cli-project', credential(), {
-            raw: {},
-            fetch: async () => { throw new Error('must not call the network'); },
-        }),
-        /No refresh token received/,
-    );
-});
-
 test('factory-droid-region records the organization and inference scope', async () => {
     const enriched = await applyAfterExchange('factory-droid-region', credential(), {
         provider: 'factory-droid',

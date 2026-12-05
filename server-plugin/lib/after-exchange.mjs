@@ -5,13 +5,11 @@
  * (see `packages/ai/src/registry/hooks/{oauth-code,device-code}.ts`) that
  * enriches or replaces the engine-mapped credential after the token exchange:
  * identity recovery, project provisioning, durable key minting. The hooks are
- * provider code rather than policy data, so this module ports the eight hooks
- * the bundled catalog references:
+ * provider code rather than policy data, so this module ports the hooks the
+ * bundled catalog references:
  *
  *   anthropic-identity          account/org identity from Claude Code bootstrap
  *   openai-codex-profile        ChatGPT account identity from token JWT claims
- *   google-gemini-cli-project   Cloud Code Assist project discovery/onboarding
- *   google-antigravity-project  Antigravity project discovery/onboarding
  *   zai-mint-key                durable Z.ai API key from the OAuth token
  *   muse-code-key               Meta Muse subscription key attached to the token
  *   factory-droid-region        Factory organization + residency/inference scope
@@ -25,11 +23,10 @@
  * visible error.
  *
  * Reference implementations:
- * `packages/ai/src/registry/oauth/{anthropic,openai-codex,google-gemini-cli,google-antigravity,zai,gitlab-duo,factory-droid,muse-code}.ts`.
+ * `packages/ai/src/registry/oauth/{anthropic,openai-codex,zai,gitlab-duo,factory-droid,muse-code}.ts`.
  */
 import { log } from './redact.mjs';
 import { anthropicIdentity, gitlabDuoClearCache, openaiCodexProfile } from './after-exchange/identity.mjs';
-import { discoverAntigravityProject, discoverGeminiProject, googleProjectHook } from './after-exchange/google-projects.mjs';
 import { zaiMintKey } from './after-exchange/zai-mint-key.mjs';
 import { attachMuseCodeApiKey } from './after-exchange/muse-code-key.mjs';
 import { attachFactoryDroidRegion } from './after-exchange/factory-droid-region.mjs';
@@ -41,8 +38,6 @@ const reportedUnknownHooks = new Set();
 const HOOKS = new Map([
     ['anthropic-identity', anthropicIdentity],
     ['openai-codex-profile', openaiCodexProfile],
-    ['google-gemini-cli-project', (credential, context) => googleProjectHook(credential, context, discoverGeminiProject)],
-    ['google-antigravity-project', (credential, context) => googleProjectHook(credential, context, discoverAntigravityProject)],
     ['zai-mint-key', zaiMintKey],
     ['muse-code-key', attachMuseCodeApiKey],
     ['factory-droid-region', attachFactoryDroidRegion],

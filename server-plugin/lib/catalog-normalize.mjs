@@ -19,7 +19,6 @@ const API_TO_GATEWAY = new Map([
     ['anthropic-messages', 'anthropic'],
     ['google-generative-ai', 'google'],
     ['google-vertex', 'google-vertex'],
-    ['google-gemini-cli', 'antigravity'],
     ['openai-responses', 'responses'],
     ['azure-openai-responses', 'azure-responses'],
     ['bedrock-converse-stream', 'bedrock'],
@@ -27,21 +26,11 @@ const API_TO_GATEWAY = new Map([
 ]);
 
 /**
- * Providers whose OAuth client pair is scrubbed to env references.
- *
- * Installed-app pairs are public (RFC 8252 §8.1) and ship by default so a
- * subscription can sign in out of the box. `google-gemini-cli` is the
- * exception: its endpoints only accept the first-party app, so the catalog
- * keeps env names for it and the pair stays on the user's machine.
- */
-const LOCAL_ONLY_CLIENTS = new Set(['google-gemini-cli']);
-
-/**
  * Reduce OAuth material in the catalog (returns a new map).
  *
- * Client ids and the matching installed-app secrets ship as-is for every
- * provider except `LOCAL_ONLY_CLIENTS`, whose values are replaced by env
- * references resolved on the user's machine (`oauth-clients.mjs`).
+ * Installed-app client pairs are public (RFC 8252 §8.1) and ship as-is; each
+ * field also gains the env names that override it on the user's machine
+ * (`oauth-clients.mjs`).
  * @param {Record<string, any>} providers
  * @returns {Record<string, any>}
  */
@@ -61,17 +50,15 @@ export function stripCatalogCredentials(providers) {
  */
 function stripClientSecrets(providerId, login) {
     const prefix = providerEnvPrefix(providerId);
-    const localOnly = LOCAL_ONLY_CLIENTS.has(providerId);
     const out = { ...login };
     for (const [field, suffix] of [['clientId', 'CLIENT_ID'], ['clientSecret', 'CLIENT_SECRET']]) {
         if (!(field in out)) continue;
         const previous = Array.isArray(out[field]?.env) ? out[field].env.filter(Boolean) : [];
         // Idempotent: scrubbing an already-scrubbed layer must not grow the list.
         const env = [...new Set([`OMTP_${prefix}_${suffix}`, ...previous])];
-        const keepValue = localOnly ? '' : String(out[field]?.value ?? '');
         // Keep sibling keys (notably `encoding: 'base64'`) or the published id
         // would be sent verbatim instead of decoded.
-        out[field] = { ...out[field], value: keepValue, env };
+        out[field] = { ...out[field], value: String(out[field]?.value ?? ''), env };
     }
     return out;
 }
@@ -305,7 +292,7 @@ export function normalizeCatalog(compactOrPlainModels, rules, providerMap, { gen
     };
 }
 
-export const CATALOG_EXPECTATIONS = Object.freeze({ providers: 106, minModels: 5700 });
+export const CATALOG_EXPECTATIONS = Object.freeze({ providers: 116, minModels: 6000 });
 
 export function validateCatalog(catalog, { expectedProviders = CATALOG_EXPECTATIONS.providers, minModels = CATALOG_EXPECTATIONS.minModels, adapterKeys } = {}) {
     const errors = [];

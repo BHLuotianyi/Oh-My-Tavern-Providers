@@ -34,7 +34,6 @@ export const GATEWAY_ADAPTERS = Object.freeze([
     'anthropic',
     'google',
     'google-vertex',
-    'antigravity',
     'responses',
     'azure-responses',
     'bedrock',
@@ -73,7 +72,7 @@ export const REASONING_LEVELS = Object.freeze([
 export const LAB_PROVIDERS = Object.freeze(new Set([
     'anthropic',
     'openai', 'openai-codex', 'openai-codex-device',
-    'google', 'google-vertex', 'google-gemini-cli', 'google-antigravity',
+    'google', 'google-vertex', 'antigravity-cli',
     'xai', 'xai-oauth',
     'deepseek',
     'mistral',

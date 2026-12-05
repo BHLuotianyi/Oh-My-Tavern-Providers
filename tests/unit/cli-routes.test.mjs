@@ -9,12 +9,11 @@ const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'omtp-cli-'));
 process.env.HOME = sandbox;
 process.env.USERPROFILE = sandbox;
 
-const { applyCliRoute, clearCliLookupCache } = await import('../../server-plugin/lib/cli-routes.mjs');
+const { applyCliRoute, clearCliLookupCache, supportsLegacyOAuth } = await import('../../server-plugin/lib/cli-routes.mjs');
 const { KeyStore } = await import('../../server-plugin/lib/key-store.mjs');
 const { resolveProviderCredentials } = await import('../../server-plugin/lib/gateway-server.mjs');
 const claude = await import('../../server-plugin/lib/adapters/claude-cli.mjs');
 const agy = await import('../../server-plugin/lib/adapters/agy-cli.mjs');
-const gemini = await import('../../server-plugin/lib/adapters/gemini-cli.mjs');
 const { renderPrompt } = await import('../../server-plugin/lib/adapters/cli-common.mjs');
 
 /**
@@ -75,10 +74,10 @@ const CHAT = [
 
 const skipOnWindows = { skip: process.platform === 'win32' ? 'stub CLI is a shebang script' : false };
 
-test('subscription providers run through their CLI unless direct OAuth is switched on', () => {
+test('Antigravity runs only through agy; the legacy switch cannot bring direct OAuth back', () => {
     clearCliLookupCache();
     const env = { OMTP_AGY_PATH: stubPath };
-    const stored = { id: 'google-antigravity', adapter: 'antigravity', apiKey: '{"access":"tok","refresh":"r"}', keySource: 'omtp', available: true };
+    const stored = { id: 'antigravity-cli', adapter: 'openai', apiKey: '{"access":"tok","refresh":"r"}', keySource: 'omtp', available: true };
 
     const routed = applyCliRoute(stored, sandbox, env);
     assert.equal(routed.adapter, 'agy-cli');
@@ -88,8 +87,10 @@ test('subscription providers run through their CLI unless direct OAuth is switch
     assert.equal(routed.cli.workDir, path.join(sandbox, 'cli', 'agy'));
 
     const legacy = applyCliRoute({ ...stored, legacyOAuth: true }, sandbox, env);
-    assert.equal(legacy.adapter, 'antigravity');
-    assert.equal(legacy.apiKey, stored.apiKey);
+    assert.equal(legacy.adapter, 'agy-cli');
+    assert.equal(legacy.apiKey, '');
+    assert.equal(supportsLegacyOAuth('antigravity-cli'), false);
+    assert.equal(supportsLegacyOAuth('anthropic'), true);
 });
 
 test('a plain Anthropic API key keeps the direct API; subscription tokens do not', () => {
@@ -104,37 +105,47 @@ test('a plain Anthropic API key keeps the direct API; subscription tokens do not
     assert.equal(none.adapter, 'claude-cli');
 });
 
-test('a missing CLI leaves the provider unavailable with a reason', () => {
+test('a missing CLI leaves the provider unavailable and points at the install guide', () => {
     clearCliLookupCache();
     const routed = applyCliRoute(
-        { id: 'google-gemini-cli', adapter: 'antigravity', apiKey: '', keySource: 'none', available: false },
+        { id: 'antigravity-cli', adapter: 'openai', apiKey: '', keySource: 'none', available: false },
         sandbox,
-        { OMTP_GEMINI_PATH: path.join(sandbox, 'missing-gemini') },
+        { OMTP_AGY_PATH: path.join(sandbox, 'missing-agy'), PATH: '' },
     );
-    assert.equal(routed.adapter, 'gemini-cli');
+    assert.equal(routed.adapter, 'agy-cli');
     assert.equal(routed.available, false);
     assert.equal(routed.keySource, 'none');
     assert.equal(routed.cli.path, '');
+    assert.equal(routed.cli.installUrl, 'https://antigravity.google/docs/install?tab=cli');
 });
 
-test('the stored legacyOAuth switch decides the route end to end', async () => {
+test('agy-cli names the install guide when agy is missing', async () => {
+    const response = await agy.chat(
+        { messages: CHAT },
+        { model: 'gemini-4-carbon', cli: { command: 'agy', path: '', installUrl: 'https://antigravity.google/docs/install?tab=cli' } },
+    );
+    assert.equal(response.status, 503);
+    assert.match((await response.json()).error.message, /install it from https:\/\/antigravity\.google\/docs\/install/);
+});
+
+test('the stored legacyOAuth switch decides the Anthropic route end to end', async () => {
     clearCliLookupCache();
     const root = fs.mkdtempSync(path.join(sandbox, 'store-'));
-    const store = new KeyStore({ root, resolveStSecret: () => '', env: { OMTP_AGY_PATH: stubPath } });
-    const provider = { id: 'google-antigravity', label: 'Antigravity', gatewayAdapter: 'antigravity', baseUrl: 'https://daily-cloudcode-pa.googleapis.com', authKind: 'oauth', models: [] };
-    await store.setProviderConfig('google-antigravity', { apiKey: '{"access":"tok"}' });
+    const store = new KeyStore({ root, resolveStSecret: () => '', env: { OMTP_CLAUDE_PATH: stubPath } });
+    const provider = { id: 'anthropic', label: 'Anthropic', gatewayAdapter: 'anthropic', baseUrl: 'https://api.anthropic.com', authKind: 'oauth', models: [] };
+    await store.setProviderConfig('anthropic', { apiKey: '{"access":"tok"}' });
 
     let resolved = await resolveProviderCredentials(store, provider);
-    assert.equal(resolved.adapter, 'agy-cli');
+    assert.equal(resolved.adapter, 'claude-cli');
     assert.equal(resolved.legacyOAuth, false);
 
-    await store.setProviderConfig('google-antigravity', { legacyOAuth: true });
+    await store.setProviderConfig('anthropic', { legacyOAuth: true });
     resolved = await resolveProviderCredentials(store, provider);
-    assert.equal(resolved.adapter, 'antigravity');
+    assert.equal(resolved.adapter, 'anthropic');
     assert.equal(resolved.apiKey, '{"access":"tok"}');
 
-    await store.setProviderConfig('google-antigravity', { legacyOAuth: false });
-    assert.equal((await store.getProviderConfig('google-antigravity')).legacyOAuth, undefined);
+    await store.setProviderConfig('anthropic', { legacyOAuth: false });
+    assert.equal((await store.getProviderConfig('anthropic')).legacyOAuth, undefined);
 });
 
 test('the prompt keeps system text apart and asks to continue an unfinished assistant turn', () => {
@@ -239,38 +250,6 @@ test('agy-cli lists the signed-in account models', () => {
         agy.parseModelList('Fetching available models...\ngemini-4-argon-high\tGemini 4 Argon (High)\nclaude-opus-5-5-low\tClaude Opus 5.5 (Low)\n'),
         [{ id: 'gemini-4-argon-high', name: 'Gemini 4 Argon (High)' }, { id: 'claude-opus-5-5-low', name: 'Claude Opus 5.5 (Low)' }],
     );
-});
-
-test('gemini-cli turns a suspended account into a 403 from stderr', skipOnWindows, async () => {
-    useStub({
-        stderr: 'Warning: Basic terminal detected (TERM=dumb).\nError authenticating: _GaxiosError: This service has been disabled in this account for violation of Terms of Service.\n    at Gaxios._request (file:///x.js:1:1)\n',
-        exit: 1,
-    });
-    const response = await gemini.chat({ messages: CHAT }, ctxFor('gemini', 'gemini-2.5-flash'));
-    assert.equal(response.status, 403);
-    assert.match((await response.json()).error.message, /disabled in this account/);
-
-    const seen = record();
-    assert.equal(seen.system, 'You are Captain Redbeard.');
-    assert.ok(seen.argv.includes('--skip-trust'));
-    const settings = JSON.parse(fs.readFileSync(path.join(seen.cwd, '.gemini', 'settings.json'), 'utf8'));
-    assert.deepEqual(settings.tools.core, [], 'no built-in tools');
-});
-
-test('gemini-cli maps message deltas and result stats', skipOnWindows, async () => {
-    useStub({
-        lines: [
-            { type: 'init', session_id: 's', model: 'gemini-2.5-flash' },
-            { type: 'message', role: 'user', content: 'ignored' },
-            { type: 'message', role: 'assistant', content: 'Fair ', delta: true },
-            { type: 'message', role: 'assistant', content: 'winds.', delta: true },
-            { type: 'result', status: 'success', stats: { input_tokens: 12, output_tokens: 3, cached: 4 } },
-        ],
-    });
-    const body = await (await gemini.chat({ messages: CHAT }, ctxFor('gemini', 'gemini-2.5-flash'))).json();
-    assert.equal(body.choices[0].message.content, 'Fair winds.');
-    assert.equal(body.usage.prompt_tokens, 12);
-    assert.equal(body.usage.completion_tokens, 3);
 });
 
 test('CLI adapters refuse model ids that are not plain slugs', async () => {

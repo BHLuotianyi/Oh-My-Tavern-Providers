@@ -80,7 +80,6 @@ When `providers.json` or `master.key` cannot be decrypted, the affected routes a
 | `anthropic` | Anthropic Messages | Converts system prompts, tool definitions and thinking blocks; supports Claude subscription OAuth |
 | `google` | Gemini API | Keeps cache-hit and thinking token counts |
 | `google-vertex` | Vertex AI | Service-account JSON or ADC tokens, regional endpoints |
-| `antigravity` | Cloud Code Assist (`v1internal`) | Google Antigravity and Gemini CLI OAuth sessions, failover across endpoints |
 | `responses` | OpenAI Responses API | Converts Chat Completions to `/responses`, keeping reasoning and cache counts |
 | `azure-responses` | Azure OpenAI Responses | Azure deployment paths, `api-key` header, `api-version` |
 | `bedrock` | Amazon Bedrock Converse | AWS signing or bearer token; Converse responses are turned into OpenAI SSE |
@@ -125,7 +124,6 @@ After the code exchange, the hook named in `authLogin.afterExchange` may complet
 |---|---|
 | `anthropic-identity` | Account and organization details |
 | `openai-codex-profile` | Codex account details |
-| `google-gemini-cli-project`, `google-antigravity-project` | Look up the Google Cloud project id |
 | `zai-mint-key` | Trade the short-lived token for a long-lived API key |
 | `muse-code-key` | Obtain an API key |
 | `factory-droid-region` | Determine the regional endpoint |
@@ -135,14 +133,14 @@ An unknown hook is logged and does not affect the sign-in result.
 
 ### OAuth client credentials
 
-An installed app's `client_id` / `client_secret` are public identifiers (RFC 8252 §8.1), so the catalog ships them by default and subscription sign-in works out of the box. The one exception is `google-gemini-cli`: its endpoints only accept the first-party app, so the catalog keeps just the environment-variable names and the values must be configured locally (see `LOCAL_ONLY_CLIENTS` in `server-plugin/lib/catalog-normalize.mjs`). Any provider's values can be overridden locally:
+An installed app's `client_id` / `client_secret` are public identifiers (RFC 8252 §8.1), so the catalog ships them by default and subscription sign-in works out of the box. Any provider's values can be overridden locally:
 
-- environment variables `OMTP_<PROVIDER>_CLIENT_ID` and `OMTP_<PROVIDER>_CLIENT_SECRET`, where the provider id is upper-cased and non-alphanumerics become `_`, e.g. `OMTP_GOOGLE_ANTIGRAVITY_CLIENT_ID`;
+- environment variables `OMTP_<PROVIDER>_CLIENT_ID` and `OMTP_<PROVIDER>_CLIENT_SECRET`, where the provider id is upper-cased and non-alphanumerics become `_`, e.g. `OMTP_OPENAI_CODEX_CLIENT_ID`;
 - or `oauth-clients.json`:
 
   ```json
   {
-    "google-antigravity": { "clientId": "…", "clientSecret": "…" },
+    "gitlab-duo": { "clientId": "…", "clientSecret": "…" },
     "openai-codex": { "clientId": "…" }
   }
   ```
@@ -167,7 +165,6 @@ Requests without a chat (quota polls, model discovery) use the `install-id` itse
 
 | Provider | Upstream endpoint | Returns |
 |---|---|---|
-| Google Antigravity, Gemini CLI | `POST /v1internal:retrieveUserQuotaSummary` | Weekly and 5-hour windows per model family |
 | OpenAI Codex | `GET chatgpt.com/backend-api/wham/usage` | Primary and secondary windows, plan name |
 | Anthropic (Claude Pro / Max) | `GET api.anthropic.com/api/oauth/usage` | 5-hour and 7-day windows, extra-usage balance |
 | Z.AI, Zhipu Coding Plan | `GET api.z.ai/api/monitor/usage/quota/limit` | Token, time and quota windows |
@@ -284,7 +281,7 @@ Back up `master.key` together with `providers.json`: without the master key, enc
 | `OMTP_ALLOWED_HOSTS` | Comma-separated hosts added to that allow list |
 | `OMTP_OMP_CATALOG_ROOTS` | Extra OMP directories allowed for import, separated by the system path delimiter |
 | `OMTP_<PROVIDER>_CLIENT_ID`, `OMTP_<PROVIDER>_CLIENT_SECRET` | Override OAuth client credentials |
-| `PI_AI_CLAUDE_CODE_VERSION`, `PI_AI_GEMINI_CLI_VERSION`, `PI_AI_ANTIGRAVITY_VERSION`, `PI_AI_ANTIGRAVITY_CL` | Override the client versions reported to providers (defaults in `lib/client-versions.mjs`). Raise the Claude Code version temporarily when Anthropic rejects it as too old |
+| `PI_AI_CLAUDE_CODE_VERSION` | Override the Claude Code version reported to Anthropic (default in `lib/client-versions.mjs`). Raise it temporarily when Anthropic rejects it as too old |
 | Key variables declared by the catalog (such as `OPENAI_API_KEY`) | Third credential source |
 
 ## Security boundaries

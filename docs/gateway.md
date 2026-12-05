@@ -80,7 +80,6 @@
 | `anthropic` | Anthropic Messages | 转换系统提示词、工具定义与思考块；支持 Claude 订阅 OAuth |
 | `google` | Gemini API | 保留缓存命中与思考 token 计数 |
 | `google-vertex` | Vertex AI | 服务账号 JSON 或 ADC 令牌，支持区域端点 |
-| `antigravity` | Cloud Code Assist（`v1internal`） | Google Antigravity 与 Gemini CLI 的 OAuth 会话，多端点故障转移 |
 | `responses` | OpenAI Responses API | 把 Chat Completions 转换为 `/responses`，保留推理与缓存计数 |
 | `azure-responses` | Azure OpenAI Responses | Azure 部署路径、`api-key` 头、`api-version` |
 | `bedrock` | Amazon Bedrock Converse | AWS 签名或 Bearer 令牌，把 Converse 响应转换为 OpenAI SSE |
@@ -125,7 +124,6 @@
 |---|---|
 | `anthropic-identity` | 账号与组织信息 |
 | `openai-codex-profile` | Codex 账号信息 |
-| `google-gemini-cli-project`、`google-antigravity-project` | 获取 Google Cloud 项目 ID |
 | `zai-mint-key` | 用短期令牌换取长期 API 密钥 |
 | `muse-code-key` | 换取 API 密钥 |
 | `factory-droid-region` | 确定区域端点 |
@@ -135,14 +133,14 @@
 
 ### OAuth 客户端凭据
 
-已安装应用的 `client_id` / `client_secret` 是公开标识（RFC 8252 §8.1），目录默认内置这些公开值，让订阅登录开箱可用。唯一的例外是 `google-gemini-cli`：它的端点只接受官方应用，目录中只保留环境变量名，需要在本机配置（见 `server-plugin/lib/catalog-normalize.mjs` 的 `LOCAL_ONLY_CLIENTS`）。任何服务商的值都可以在本机覆盖：
+已安装应用的 `client_id` / `client_secret` 是公开标识（RFC 8252 §8.1），目录默认内置这些公开值，让订阅登录开箱可用。任何服务商的值都可以在本机覆盖：
 
-- 环境变量 `OMTP_<服务商>_CLIENT_ID`、`OMTP_<服务商>_CLIENT_SECRET`，服务商 ID 转为大写并把非字母数字替换为 `_`，如 `OMTP_GOOGLE_ANTIGRAVITY_CLIENT_ID`；
+- 环境变量 `OMTP_<服务商>_CLIENT_ID`、`OMTP_<服务商>_CLIENT_SECRET`，服务商 ID 转为大写并把非字母数字替换为 `_`，如 `OMTP_OPENAI_CODEX_CLIENT_ID`；
 - 或 `oauth-clients.json`：
 
   ```json
   {
-    "google-antigravity": { "clientId": "…", "clientSecret": "…" },
+    "gitlab-duo": { "clientId": "…", "clientSecret": "…" },
     "openai-codex": { "clientId": "…" }
   }
   ```
@@ -167,7 +165,6 @@
 
 | 服务商 | 上游接口 | 返回内容 |
 |---|---|---|
-| Google Antigravity、Gemini CLI | `POST /v1internal:retrieveUserQuotaSummary` | 按模型族的周度与 5 小时窗口 |
 | OpenAI Codex | `GET chatgpt.com/backend-api/wham/usage` | 主次窗口与套餐名 |
 | Anthropic（Claude Pro / Max） | `GET api.anthropic.com/api/oauth/usage` | 5 小时与 7 天窗口、额外用量余额 |
 | Z.AI、智谱 Coding Plan | `GET api.z.ai/api/monitor/usage/quota/limit` | token、时间与额度窗口 |
@@ -284,7 +281,7 @@
 | `OMTP_ALLOWED_HOSTS` | 逗号分隔，追加到 Host 白名单 |
 | `OMTP_OMP_CATALOG_ROOTS` | 追加允许导入的 OMP 目录，以系统路径分隔符分隔 |
 | `OMTP_<服务商>_CLIENT_ID`、`OMTP_<服务商>_CLIENT_SECRET` | 覆盖 OAuth 客户端凭据 |
-| `PI_AI_CLAUDE_CODE_VERSION`、`PI_AI_GEMINI_CLI_VERSION`、`PI_AI_ANTIGRAVITY_VERSION`、`PI_AI_ANTIGRAVITY_CL` | 覆盖向服务商报告的客户端版本（默认值见 `lib/client-versions.mjs`）。Anthropic 拒绝过旧的 Claude Code 版本时可临时调高 |
+| `PI_AI_CLAUDE_CODE_VERSION` | 覆盖向 Anthropic 报告的 Claude Code 版本（默认值见 `lib/client-versions.mjs`）。Anthropic 拒绝过旧的 Claude Code 版本时可临时调高 |
 | 目录声明的密钥变量（如 `OPENAI_API_KEY`） | 第三级凭据来源 |
 
 ## 安全边界

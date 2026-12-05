@@ -3,14 +3,12 @@
  *
  * Installed-app `clientId` values are public identifiers and their
  * `clientSecret`s are explicitly non-confidential (RFC 8252 §8.1). The bundled
- * catalog therefore ships the public pair for most providers so sign-in works
- * out of the box (e.g. `google-antigravity`); `catalog-normalize.mjs` scrubs
- * `LOCAL_ONLY_CLIENTS` (`google-gemini-cli`) to env-var references. Values
- * resolve from, in order:
+ * catalog therefore ships the public pair so sign-in works out of the box.
+ * Values resolve from, in order:
  *   1. the process environment (any name the catalog references), and
  *   2. `<OMTP data dir>/oauth-clients.json`:
- *        { "google-antigravity": { "clientId": "…", "clientSecret": "…" },
- *          "openai-codex":       { "clientId": "…" } }
+ *        { "anthropic":    { "clientId": "…" },
+ *          "openai-codex": { "clientId": "…" } }
  *
  * Overrides are local to the installation; user tokens never pass through here.
  */
@@ -23,7 +21,7 @@ const CLIENTS_FILE = 'oauth-clients.json';
 let cache = null;
 
 /**
- * `google-antigravity` -> `GOOGLE_ANTIGRAVITY`
+ * `openai-codex-device` -> `OPENAI_CODEX_DEVICE`
  * @param {string} providerId
  */
 export function providerEnvPrefix(providerId) {

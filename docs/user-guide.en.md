@@ -75,27 +75,28 @@ Volcengine Ark Coding Plan and Agent Plan have a **Send only max_tokens** switch
 > [!WARNING]
 > Volcengine only allows these plans in AI coding / agent tools. Using a plan's Base URL and API key from SillyTavern may be treated as abuse and get the subscription suspended or the account banned.
 
-### Claude, Gemini CLI and Antigravity subscriptions
+### Claude and Antigravity subscriptions
 
-Anthropic (Claude Pro/Max), Google Cloud Code Assist (Gemini CLI) and Google Antigravity run by default through the vendor's **official command-line tool** on the machine running SillyTavern, and that tool handles sign-in. OMTP only hands it the chat; it never reads or stores the subscription credentials.
+Anthropic (Claude Pro/Max) and Google Antigravity run by default through the vendor's **official command-line tool** on the machine running SillyTavern, and that tool handles sign-in. OMTP only hands it the chat; it never reads or stores the subscription credentials. Install the tool yourself; OMTP does not download it, and a row whose tool is missing shows an install link.
 
-| Provider | Official tool | Sign in |
-| --- | --- | --- |
-| Anthropic | Claude Code (`claude`) | run `claude` in a terminal and sign in |
-| Google Cloud Code Assist | Gemini CLI (`gemini`) | run `gemini` in a terminal and sign in |
-| Google Antigravity | Antigravity CLI (`agy`) | run `agy` in a terminal and sign in |
+| Provider | Official tool | Install | Sign in |
+| --- | --- | --- | --- |
+| Anthropic | Claude Code (`claude`) | [setup guide](https://docs.claude.com/en/docs/claude-code/setup) | run `claude` in a terminal and sign in |
+| Antigravity CLI | Antigravity CLI (`agy`) | [install guide](https://antigravity.google/docs/install?tab=cli) | run `agy` in a terminal and sign in, or run `agy acp --login` |
 
 - A row that reads "Via …" has found the tool. Refreshing the model list checks the sign-in; a signed-out Claude Code marks the row unusable.
-- The tool must be on the SillyTavern process's `PATH`, or named with `OMTP_CLAUDE_PATH`, `OMTP_GEMINI_PATH` or `OMTP_AGY_PATH`. Services (systemd and the like) often run without `~/.local/bin` on `PATH`, so OMTP also checks the usual install folders.
+- The tool must be on the SillyTavern process's `PATH`, or named with `OMTP_CLAUDE_PATH` or `OMTP_AGY_PATH`. Services (systemd and the like) often run without `~/.local/bin` on `PATH`, so OMTP also checks the usual install folders.
 - Each request starts the tool once. It runs in an empty folder under `data/omtp/cli/` with its built-in tools, project memory, plugins and MCP servers off, and the chat's system prompt replaces its coding prompt. Antigravity CLI has no system-prompt option, so OMTP writes a custom agent to `~/.gemini/config/agents/omtp-chat.md` and sends the system prompt with the message instead.
-- Temperature, top_p, stop sequences and output limits cannot be passed to these tools and do not apply. Reasoning effort maps to `--effort`. Gemini CLI and Antigravity CLI take text only; requests with images are rejected.
+- Temperature, top_p, stop sequences and output limits cannot be passed to these tools and do not apply. Reasoning effort maps to `--effort`. Antigravity CLI takes text only; requests with images are rejected.
 - The Usage tab does not show quotas for these providers.
 - A plain Anthropic API key (not a subscription token), stored in OMTP or SillyTavern, still calls the Anthropic API directly, not Claude Code.
 
-The **Use the original direct OAuth sign-in instead (not recommended)** switch on these rows is off by default. Turning it on restores the old route: OAuth sign-in in the panel, and the gateway calls the subscription endpoints directly while presenting itself as the official client. While it is off there is no sign-in button; an earlier OAuth sign-in can be removed with **Delete saved OAuth sign-in**.
+The **Use the original direct OAuth sign-in instead (not recommended)** switch on the Anthropic row is off by default. Turning it on restores the old route: OAuth sign-in in the panel, and the gateway calls the subscription endpoints directly while presenting itself as the official client. While it is off there is no sign-in button; an earlier OAuth sign-in can be removed with **Delete saved OAuth sign-in**. Antigravity has no such switch: Google only allows the subscription through the unmodified Antigravity runtime.
 
 > [!WARNING]
-> Google forbids third-party apps from using Gemini CLI / Antigravity sign-ins and has suspended accounts that did. Anthropic does not allow third-party apps to sign in with Claude accounts or to present themselves as Claude Code. The direct OAuth route does both; only use it with an account you can afford to lose. On the official-tool route the vendor's own client signs in and makes the calls, but Google has not said clearly whether other programs may drive its command-line tools.
+> Anthropic does not allow third-party apps to sign in with Claude accounts or to present themselves as Claude Code; the direct OAuth route does both, so only use it with an account you can afford to lose. Section 6 of the [Antigravity terms](https://antigravity.google/terms) allows driving the unmodified Antigravity runtime in headless mode or over ACP but forbids using it as a "raw model proxy" or inference backend for another program; Google has not said which side a SillyTavern chat falls on. Violations suspend Antigravity access, not the whole Google account.
+
+Google stopped serving personal accounts in Gemini CLI in June 2026, and OMP removed the Google Antigravity (direct OAuth) and Gemini CLI providers. OMTP no longer offers either and deletes their stored sign-ins on upgrade; use **Antigravity CLI** instead, or a Google AI Studio API key with **Google**.
 
 ### Custom providers
 

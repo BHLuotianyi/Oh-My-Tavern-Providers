@@ -17,10 +17,20 @@
       "stAdapter": "openai:claude",
       "gatewayAdapter": "anthropic"
     },
+    "anthropic-long-lived": {
+      "stAdapter": null,
+      "gatewayAdapter": "anthropic",
+      "baseUrl": "https://api.anthropic.com"
+    },
     "apple": {
       "stAdapter": null,
       "gatewayAdapter": null,
       "unsupportedReason": "on-device"
+    },
+    "arkanecloud": {
+      "stAdapter": null,
+      "gatewayAdapter": "openai",
+      "baseUrl": "https://console.arkanecloud.com/api/v2"
     },
     "azure": {
       "stAdapter": "openai:azure_openai",
@@ -29,6 +39,11 @@
     "bedrock-mantle": {
       "stAdapter": null,
       "gatewayAdapter": "responses"
+    },
+    "bifrost": {
+      "stAdapter": null,
+      "gatewayAdapter": "openai",
+      "baseUrl": "http://localhost:8080/v1"
     },
     "charm-hyper": {
       "stAdapter": null,
@@ -116,14 +131,6 @@
       "stAdapter": "openai:makersuite",
       "gatewayAdapter": "google"
     },
-    "google-antigravity": {
-      "stAdapter": null,
-      "gatewayAdapter": "antigravity"
-    },
-    "google-gemini-cli": {
-      "stAdapter": null,
-      "gatewayAdapter": "antigravity"
-    },
     "google-vertex": {
       "stAdapter": "openai:vertexai",
       "gatewayAdapter": "google-vertex"
@@ -140,6 +147,16 @@
     "kimi-code": {
       "stAdapter": null,
       "gatewayAdapter": "openai"
+    },
+    "kiro": {
+      "stAdapter": null,
+      "gatewayAdapter": null,
+      "unsupportedReason": "agent-protocol"
+    },
+    "liquid": {
+      "stAdapter": null,
+      "gatewayAdapter": null,
+      "unsupportedReason": "non-chat"
     },
     "litellm": {
       "stAdapter": null,
@@ -176,6 +193,11 @@
       "stAdapter": "openai:mistralai",
       "gatewayAdapter": "openai"
     },
+    "modal": {
+      "stAdapter": null,
+      "gatewayAdapter": "openai",
+      "baseUrl": "https://inference.us-west.modal.direct/v1"
+    },
     "moonshot": {
       "stAdapter": "openai:moonshot",
       "gatewayAdapter": "openai"
@@ -183,6 +205,11 @@
     "nanogpt": {
       "stAdapter": "openai:nanogpt",
       "gatewayAdapter": "openai"
+    },
+    "nace": {
+      "stAdapter": null,
+      "gatewayAdapter": null,
+      "unsupportedReason": "non-chat"
     },
     "ollama": {
       "stAdapter": null,

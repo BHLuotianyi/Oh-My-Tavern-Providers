@@ -43,7 +43,7 @@ function eaddrinuse(port) {
 
 function seed(stats) {
     stats.record({
-        provider: 'google-antigravity',
+        provider: 'antigravity-cli',
         model: 'gemini-3.8-flash',
         price: { input: 0.3, output: 2.5, cacheRead: 0.03 },
         chatId: 'chat-a',

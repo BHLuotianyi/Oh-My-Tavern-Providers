@@ -13,7 +13,7 @@ import { CatalogService } from './catalog-service.mjs';
 import { GatewayServer, asyncHandler, buildGatewayContext, credentialStorageId, resolveProviderCredentials } from './gateway-server.mjs';
 import { ADAPTER_IDS } from './adapter-ids.mjs';
 import { buildModelsProbe, buildProviderContext, isSupportedAdapter, legacyOAuthEnabled, singleMaxTokensEnabled, userAgentSpoofEnabled } from './provider-config.mjs';
-import { hasCliRoute } from './cli-routes.mjs';
+import { hasCliRoute, supportsLegacyOAuth } from './cli-routes.mjs';
 import { parseStructuredCredential, resolveAccessToken } from './oauth.mjs';
 import { importFromOmp } from './import-omp.mjs';
 import { describeFetchFailure, diagnoseProxy, getProxyStatus, installProxyFetch, parseProxyUrl, setProxySettings } from './proxy-fetch.mjs';
@@ -272,15 +272,16 @@ async function buildProviderStatus(providerId, keyStore, catalogService) {
         supportsUserAgentSpoof: Boolean(provider?.requestHeaders?.spoofUserAgent),
         singleMaxTokens: singleMaxTokensEnabled(resolved),
         supportsSingleMaxTokens: provider?.singleMaxTokens === true,
-        // Subscription providers that run through the vendor's official CLI
-        // unless direct OAuth is switched back on (`cli-routes.mjs`).
-        supportsLegacyOAuth: hasCliRoute(providerId),
+        // Subscription providers that run through the vendor's official CLI;
+        // Anthropic can switch back to direct OAuth (`cli-routes.mjs`).
+        supportsLegacyOAuth: supportsLegacyOAuth(providerId),
         legacyOAuth: legacyOAuthEnabled(resolved),
         cliRoute: resolved.cli
             ? {
                     command: resolved.cli.command,
                     label: resolved.cli.label,
                     path: resolved.cli.path,
+                    installUrl: resolved.cli.installUrl,
                     found: Boolean(resolved.cli.path),
                     legacyCredential: resolved.cli.legacyCredential,
                 }
@@ -418,7 +419,7 @@ async function probeProvider(resolved, adapter, provider, { model = '', keyStore
  */
 function missingCredentialText(status) {
     if (status.cliRoute && !status.cliRoute.found) {
-        return `${status.cliRoute.label} (\`${status.cliRoute.command}\`) is not installed on this machine`;
+        return `${status.cliRoute.label} (\`${status.cliRoute.command}\`) is not installed on this machine; install it from ${status.cliRoute.installUrl}`;
     }
     return 'No credentials configured';
 }
@@ -796,6 +797,9 @@ function registerLoginRoutes(router) {
         const policy = await loginPolicyFor(current, providerId);
         if (!policy) throw new HttpError(400, 'This provider has no login flow', 'no_login');
         if (hasCliRoute(providerId)) {
+            if (!supportsLegacyOAuth(providerId)) {
+                throw new HttpError(409, 'This provider runs through its official CLI; sign in with that CLI instead', 'cli_sign_in');
+            }
             const { config } = await current.keyStore.getConfigSafe(providerId);
             if (!legacyOAuthEnabled(config)) {
                 throw new HttpError(
@@ -1044,6 +1048,25 @@ function registerRoutes(router) {
 }
 
 /**
+ * Google subscription logins OMTP used to hold and call directly. Google only
+ * allows them inside the official Antigravity runtime, so the stored tokens go.
+ */
+const RETIRED_CREDENTIALS = Object.freeze(['google-antigravity', 'google-gemini-cli']);
+
+/** @param {KeyStore} keyStore */
+async function dropRetiredCredentials(keyStore) {
+    for (const providerId of RETIRED_CREDENTIALS) {
+        try {
+            if (await keyStore.deleteProviderConfig(providerId)) {
+                log(`deleted the stored ${providerId} sign-in; use the Antigravity CLI provider instead`);
+            }
+        } catch (error) {
+            logError(`failed to delete the stored ${providerId} sign-in`, error);
+        }
+    }
+}
+
+/**
  * @returns {Promise<{root:string, keyStore:KeyStore, catalogService:CatalogService, gateway:GatewayServer}>}
  */
 async function createState() {
@@ -1057,6 +1080,7 @@ async function createState() {
     // The settings panel's proxy choice applies before the first request.
     setProxySettings((await loadConfig(root)).proxy);
     const keyStore = new KeyStore({ root, resolveStSecret: host.resolveStSecret });
+    await dropRetiredCredentials(keyStore);
     // Credentials are never pulled in implicitly: `POST /import/omp` with
     // `credentials: true, confirm: true` is the only path, so a wiped
     // `data/omtp/` stays wiped.

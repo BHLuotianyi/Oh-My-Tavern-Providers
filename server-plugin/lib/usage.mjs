@@ -15,7 +15,7 @@
  *   }
  */
 import { parseStructuredCredential } from './oauth.mjs';
-import { antigravityUserAgent, claudeCliUserAgent } from './client-versions.mjs';
+import { claudeCliUserAgent } from './client-versions.mjs';
 
 const REQUEST_TIMEOUT_MS = 12_000;
 const CACHE_TTL_MS = 60_000;
@@ -33,7 +33,6 @@ function credentialsOf(resolved) {
     return {
         structured,
         token: structured?.access || raw,
-        project: structured?.projectId || resolved?.extraConfig?.project || '',
         accountId: structured?.accountId || structured?.orgId || '',
         baseUrl: String(resolved?.baseUrl || '').replace(/\/+$/, ''),
     };
@@ -107,19 +106,6 @@ function httpFailure(response) {
 function usageResult({ windows = [], balances = [], plan = '', source, emptyMessage = '' }) {
     const ok = windows.length > 0 || balances.length > 0;
     return { ok, plan, source, windows, balances, error: ok ? '' : emptyMessage };
-}
-
-/**
- * POST with a JSON body and a hard timeout.
- * @param {typeof fetch} doFetch
- */
-async function postJson(doFetch, url, body, headers) {
-    return doFetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...headers },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
 }
 
 async function getJson(doFetch, url, headers) {
@@ -215,45 +201,6 @@ async function anthropicUsage(id, resolved, doFetch) {
         if (balance) balances.push(balance);
     }
     return usageResult({ windows, balances, source: 'api/oauth/usage', emptyMessage: 'No usage buckets' });
-}
-
-/** Google Antigravity / Gemini CLI quota summary. */
-async function antigravityUsage(id, resolved, doFetch) {
-    const { token, project, baseUrl } = credentialsOf(resolved);
-    const base = baseUrl || (id === 'google-gemini-cli'
-        ? 'https://cloudcode-pa.googleapis.com'
-        : 'https://daily-cloudcode-pa.googleapis.com');
-    const headers = {
-        Authorization: `Bearer ${token}`,
-        Accept: '*/*',
-        'User-Agent': antigravityUserAgent(),
-    };
-    const response = await postJson(doFetch, `${base}/v1internal:retrieveUserQuotaSummary`, { project }, headers);
-    if (!response.ok) return httpFailure(response);
-    const payload = await response.json();
-    // Groups carry the model family ("Gemini Models", "Claude and GPT models");
-    // bucket names only say "Weekly Limit Remaining", so combine both.
-    const groups = Array.isArray(payload?.groups) && payload.groups.length
-        ? payload.groups
-        : [{ displayName: '', buckets: payload?.buckets || [] }];
-    const labels = { weekly: 'Weekly', '5h': 'Five hour', daily: 'Daily', '24h': 'Daily' };
-    const windows = [];
-    for (const group of groups) {
-        for (const bucket of group?.buckets || []) {
-            const remaining = toNumber(bucket?.remainingFraction);
-            const windowName = labels[String(bucket?.window || '').toLowerCase()] || '';
-            const fallback = String(bucket?.displayName || bucket?.bucketId || '').replace(/\s*Remaining$/i, '');
-            const label = [group?.displayName, windowName || fallback].filter(Boolean).join(' · ') || 'Quota';
-            const normalized = normalizeWindow({
-                label,
-                remainingPercent: remaining === undefined ? undefined : remaining * 100,
-                resetAt: toIso(bucket?.resetTime),
-                note: bucket?.disabled ? 'disabled' : '',
-            });
-            if (normalized) windows.push(normalized);
-        }
-    }
-    return usageResult({ windows, source: 'retrieveUserQuotaSummary', emptyMessage: 'No quota buckets' });
 }
 
 const LIMIT_LABELS = { TIME_LIMIT: 'Request window', CREDIT_LIMIT: 'Credits' };
@@ -731,8 +678,6 @@ const ADAPTERS = {
     'openai-codex': codexUsage,
     'openai-codex-device': codexUsage,
     anthropic: anthropicUsage,
-    'google-antigravity': antigravityUsage,
-    'google-gemini-cli': antigravityUsage,
     zai: zaiUsage,
     'zai-coding-plan': zaiUsage,
     'zhipu-coding-plan': zaiUsage,

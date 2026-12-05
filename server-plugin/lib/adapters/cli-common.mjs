@@ -169,7 +169,8 @@ export function summarizeStderr(stderr) {
 /** @param {string} label @param {any} ctx */
 export function cliMissing(label, ctx) {
     const command = ctx?.cli?.command || label;
-    return errorResponse(`${label} (\`${command}\`) is not installed on the machine running SillyTavern`, {
+    const install = ctx?.cli?.installUrl ? `; install it from ${ctx.cli.installUrl}` : '';
+    return errorResponse(`${label} (\`${command}\`) is not installed on the machine running SillyTavern${install}`, {
         status: 503,
         type: 'invalid_request_error',
         code: 'cli_not_found',

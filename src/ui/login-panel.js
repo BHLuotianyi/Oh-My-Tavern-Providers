@@ -247,14 +247,15 @@ function renderRow(provider) {
         }
     }
 
-    if (kind === 'custom' && provider.loginNeedsHook) {
+    if (!cli && kind === 'custom' && provider.loginNeedsHook) {
         actions.append(el('span', 'omtp-login-hint', tr('omtp_login_needs_omp', 'This flow needs provider-specific code; sign in with omp and import')));
     }
 
     // Providers with a login flow get a Sign in button only; key entry stays
-    // for plain api-key providers and custom hooks we cannot drive.
+    // for plain api-key providers and custom hooks we cannot drive. A CLI
+    // route signs in through the CLI itself.
     const hasLoginFlow = kind === 'oauth-code' || kind === 'device-code' || (kind === 'custom' && !provider.loginNeedsHook);
-    if (provider.authKind !== 'none' && !hasLoginFlow) {
+    if (provider.authKind !== 'none' && !hasLoginFlow && !cli) {
         actions.append(renderKeyEntry(provider, row));
     }
 
@@ -279,6 +280,13 @@ function renderRow(provider) {
         row.append(el('div', 'omtp-login-hint', cli.found
             ? trf('omtp_login_cli_hint', 'Runs through the official ${0} (${1}) on the machine running SillyTavern, which handles sign-in: run `${2}` there in a terminal to sign in. Sampling settings such as temperature are not applied.', cli.label, cli.path, cli.command)
             : trf('omtp_login_cli_install', 'Install the official ${0} on the machine running SillyTavern and sign in with `${1}` in a terminal; OMTP then runs it for this provider.', cli.label, cli.command)));
+        if (!cli.found && cli.installUrl) {
+            const install = el('a', 'menu_button omtp-get-key', trf('omtp_login_cli_install_link', 'Install ${0}', cli.label));
+            install.href = cli.installUrl;
+            install.target = '_blank';
+            install.rel = 'noopener noreferrer';
+            actions.append(install);
+        }
     }
     if (provider.supportsLegacyOAuth) {
         row.append(renderConfigToggle(provider, row, 'legacyOAuth',
@@ -327,10 +335,7 @@ const PROVIDER_NOTICES = Object.freeze({
  * Shown while a subscription provider uses its original direct OAuth
  * transport: `[i18n key, English fallback]`.
  */
-const GOOGLE_LEGACY_WARNING = ['omtp_login_legacy_oauth_google_warning', 'Google forbids third-party apps from using Gemini CLI / Antigravity sign-ins and has suspended accounts that did. Only use this with an account you can afford to lose.'];
 const LEGACY_OAUTH_WARNINGS = Object.freeze({
-    'google-antigravity': GOOGLE_LEGACY_WARNING,
-    'google-gemini-cli': GOOGLE_LEGACY_WARNING,
     anthropic: ['omtp_login_legacy_oauth_anthropic_warning', 'Anthropic does not allow third-party apps to sign in with Claude accounts or to present themselves as Claude Code, which this route does; Anthropic may restrict the account without notice.'],
 });
 

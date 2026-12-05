@@ -14,7 +14,6 @@ const ADAPTER_BY_API = new Map([
     ['anthropic-messages', 'anthropic'],
     ['google-generative-ai', 'google'],
     ['google-vertex', 'google-vertex'],
-    ['google-gemini-cli', 'antigravity'],
     ['openai-responses', 'responses'],
     ['azure-openai-responses', 'azure-responses'],
     ['bedrock-converse-stream', 'bedrock'],

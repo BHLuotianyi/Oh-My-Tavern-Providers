@@ -320,8 +320,8 @@ export class CatalogService {
             if (Object.keys(custom.providers).length > 0) {
                 merged = mergeCatalog(merged, { providers: custom.providers });
             }
-            // Ensure local-only OAuth client material (e.g. google-gemini-cli)
-            // is scrubbed to env references before leaving this method.
+            // Attach the env overrides to every OAuth client field before the
+            // catalog leaves this method.
             merged.providers = stripCatalogCredentials(merged.providers);
             merged.stats = computeStats(merged.providers);
             if (generation === this._generation) {
