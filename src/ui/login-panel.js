@@ -232,11 +232,13 @@ function renderRow(provider) {
     const kind = provider.loginKind || '';
     const signedIn = Boolean(provider.hasKey);
     // Subscription providers driven through the vendor's official CLI: that
-    // CLI signs in, not this panel.
+    // CLI signs in, not this panel. Anthropic only signs in here once its
+    // direct OAuth switch is on; its plain API keys always go through here.
     const cli = provider.cliRoute || null;
+    const panelSignIn = !cli && (!provider.supportsLegacyOAuth || provider.legacyOAuth);
 
     // `custom` providers run here too when the server ships their hook.
-    if (!cli && (kind === 'oauth-code' || kind === 'device-code' || kind === 'custom')) {
+    if (panelSignIn && (kind === 'oauth-code' || kind === 'device-code' || kind === 'custom')) {
         const loginBtn = el('button', 'menu_button', tr('omtp_login_sign_in', 'Sign in'));
         loginBtn.type = 'button';
         loginBtn.addEventListener('click', () => startLogin(provider, row, actions));
@@ -247,15 +249,15 @@ function renderRow(provider) {
         }
     }
 
-    if (!cli && kind === 'custom' && provider.loginNeedsHook) {
+    if (panelSignIn && kind === 'custom' && provider.loginNeedsHook) {
         actions.append(el('span', 'omtp-login-hint', tr('omtp_login_needs_omp', 'This flow needs provider-specific code; sign in with omp and import')));
     }
 
     // Providers with a login flow get a Sign in button only; key entry stays
-    // for plain api-key providers and custom hooks we cannot drive. A CLI
-    // route signs in through the CLI itself.
+    // for plain api-key providers, custom hooks we cannot drive, and CLI-routed
+    // providers that also take API keys.
     const hasLoginFlow = kind === 'oauth-code' || kind === 'device-code' || (kind === 'custom' && !provider.loginNeedsHook);
-    if (provider.authKind !== 'none' && !hasLoginFlow && !cli) {
+    if (provider.acceptsApiKey || (provider.authKind !== 'none' && !hasLoginFlow && !cli)) {
         actions.append(renderKeyEntry(provider, row));
     }
 
@@ -418,7 +420,8 @@ function renderKeyEntry(provider, row) {
     input.autocomplete = 'new-password';
     input.placeholder = tr('omtp_provider_key', 'API key');
     input.setAttribute('aria-label', tr('omtp_provider_key', 'API key'));
-    const stored = Boolean(provider.hasKey);
+    // A CLI route counts as a credential, but no key is stored for it.
+    const stored = Boolean(provider.hasKey) && !provider.cliRoute;
     if (stored) {
         input.value = KEY_MASK;
         input.classList.add('omtp-key-stored');

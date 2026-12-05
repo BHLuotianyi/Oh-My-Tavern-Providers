@@ -63,6 +63,16 @@ export function supportsLegacyOAuth(providerId) {
     return hasCliRoute(providerId) && CLI_ROUTES[String(providerId)].legacyOAuth;
 }
 
+/**
+ * Whether a CLI-routed provider also takes plain API keys (which keep the
+ * direct API), so the panel must offer key entry next to the CLI route.
+ * @param {string} providerId
+ * @returns {boolean}
+ */
+export function acceptsApiKeys(providerId) {
+    return hasCliRoute(providerId) && CLI_ROUTES[String(providerId)].apiKeys;
+}
+
 /** Claude subscription tokens that are not structured OAuth blobs. */
 const SUBSCRIPTION_TOKEN = /^(?:sk-ant-oat|sk-ant-acc|oauth:)/;
 

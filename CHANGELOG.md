@@ -9,6 +9,10 @@
 - **目录更新到 OMP 最新版**：共 116 个服务商、6170 个模型。新增 Antigravity CLI、Kimi Code（Global）、Chutes、Refuseless、Verda、ArkaneCloud、Bifrost（本地网关，默认 `http://localhost:8080/v1`）、Modal，以及 Anthropic 一年期令牌登录（存入 Anthropic）。Kiro（私有协议）、Liquid AI 与 Nace（评测用接口）只列出，不能调用。
 - **性格评分更新**：AA-PersonalityBench 2026-12-05 数据，覆盖 80 个模型（原 43 个）。AA 只按推理强度分别评测的模型（如 Grok 4.6 xhigh、Claude Opus 4.6 adaptive）取最强的一档；目录中的预览版模型（如 ERNIE 5.5 Flash Preview）在 AA 只有正式版数据时使用正式版评分。
 
+### 修复
+
+- **无法填写 Anthropic API 密钥**：Anthropic 登录行只有登录按钮（走 Claude Code 时连登录按钮也没有），没有密钥输入框。现在始终可以填写普通 API 密钥，保存后直接调用 Anthropic API；**登录** 按钮只在打开直连 OAuth 开关后显示。
+
 ## 2.5.1
 
 ### 修复

@@ -13,7 +13,7 @@ import { CatalogService } from './catalog-service.mjs';
 import { GatewayServer, asyncHandler, buildGatewayContext, credentialStorageId, resolveProviderCredentials } from './gateway-server.mjs';
 import { ADAPTER_IDS } from './adapter-ids.mjs';
 import { buildModelsProbe, buildProviderContext, isSupportedAdapter, legacyOAuthEnabled, singleMaxTokensEnabled, userAgentSpoofEnabled } from './provider-config.mjs';
-import { hasCliRoute, supportsLegacyOAuth } from './cli-routes.mjs';
+import { acceptsApiKeys, hasCliRoute, supportsLegacyOAuth } from './cli-routes.mjs';
 import { parseStructuredCredential, resolveAccessToken } from './oauth.mjs';
 import { importFromOmp } from './import-omp.mjs';
 import { describeFetchFailure, diagnoseProxy, getProxyStatus, installProxyFetch, parseProxyUrl, setProxySettings } from './proxy-fetch.mjs';
@@ -276,6 +276,8 @@ async function buildProviderStatus(providerId, keyStore, catalogService) {
         // Anthropic can switch back to direct OAuth (`cli-routes.mjs`).
         supportsLegacyOAuth: supportsLegacyOAuth(providerId),
         legacyOAuth: legacyOAuthEnabled(resolved),
+        // A CLI-routed provider whose plain API keys still use the direct API.
+        acceptsApiKey: acceptsApiKeys(providerId),
         cliRoute: resolved.cli
             ? {
                     command: resolved.cli.command,
