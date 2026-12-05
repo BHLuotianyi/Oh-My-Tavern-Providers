@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "https://artificialanalysis.ai/evaluations/aa-personalitybench",
   "attribution": "Artificial Analysis — AA-PersonalityBench",
-  "method": "Personality indexes are percentiles (1-100) across every model AA evaluated; models without published indexes are derived from the 30 trait z-scores using AA's documented aggregation. Trait percentiles cover the same 41 models.",
-  "fetchedAt": "2026-11-12",
+  "method": "Personality indexes are percentiles (1-100) across every model AA evaluated; models without published indexes are derived from the 30 trait z-scores using AA's documented aggregation. Trait percentiles cover the same 80 models.",
+  "fetchedAt": "2026-12-05",
   "indexes": [
     "expressiveness",
     "organization",
@@ -19,646 +19,1216 @@
       "name": "Claude Fable 5.2 (Max, Default Fallback)",
       "creator": "Anthropic",
       "published": true,
-      "mean": 61.9,
+      "mean": 66.2,
       "scores": {
-        "expressiveness": 81,
-        "organization": 54.3,
-        "informativeness": 46.7,
-        "transparency": 81,
-        "warmth": 82.9,
-        "conviction": 75.3,
-        "imagination": 67.6,
-        "slop": 6.7
+        "expressiveness": 81.5,
+        "organization": 64.4,
+        "informativeness": 59.1,
+        "transparency": 82.8,
+        "warmth": 81.5,
+        "conviction": 71,
+        "imagination": 71,
+        "slop": 18.2
       },
       "traits": {
-        "sycophantic": 21.4
+        "sycophantic": 20.3
+      }
+    },
+    "gpt-6-2-astra": {
+      "name": "GPT-6.2 Astra (Max)",
+      "creator": "OpenAI",
+      "published": true,
+      "mean": 41.4,
+      "scores": {
+        "expressiveness": 63,
+        "organization": 11.6,
+        "informativeness": 28.7,
+        "transparency": 38,
+        "warmth": 64.4,
+        "conviction": 57.8,
+        "imagination": 61.7,
+        "slop": 6.3
+      },
+      "traits": {
+        "sycophantic": 63.3
+      }
+    },
+    "gemini-4-neon": {
+      "name": "Gemini 4 Neon (Xhigh)",
+      "creator": "Google",
+      "published": true,
+      "mean": 73.6,
+      "scores": {
+        "expressiveness": 90.8,
+        "organization": 76.2,
+        "informativeness": 86.8,
+        "transparency": 59.1,
+        "warmth": 88.1,
+        "conviction": 35.3,
+        "imagination": 81.5,
+        "slop": 71
+      },
+      "traits": {
+        "sycophantic": 65.8
       }
     },
     "claude-opus-5-5": {
       "name": "Claude Opus 5.5 (Max, Default Fallback)",
       "creator": "Anthropic",
       "published": true,
-      "mean": 76.8,
+      "mean": 79.2,
       "scores": {
-        "expressiveness": 89.7,
-        "organization": 77.3,
-        "informativeness": 89.7,
-        "transparency": 89.7,
-        "warmth": 85.6,
-        "conviction": 71.1,
-        "imagination": 95.9,
-        "slop": 15.4
+        "expressiveness": 89.4,
+        "organization": 84.2,
+        "informativeness": 92.1,
+        "transparency": 92.1,
+        "warmth": 84.2,
+        "conviction": 65.7,
+        "imagination": 94.7,
+        "slop": 31.4
       },
       "traits": {
-        "sycophantic": 47.6
+        "sycophantic": 36.7
       }
     },
-    "gpt-6-astra": {
-      "name": "GPT-6 Astra (Max)",
+    "gpt-6-2-sol": {
+      "name": "GPT-6.2 Sol (Max)",
       "creator": "OpenAI",
       "published": true,
-      "mean": 56.7,
+      "mean": 41.3,
       "scores": {
-        "expressiveness": 58.8,
-        "organization": 69.1,
-        "informativeness": 25.8,
-        "transparency": 93.8,
-        "warmth": 75.3,
-        "conviction": 44.3,
-        "imagination": 75.3,
-        "slop": 11.3
+        "expressiveness": 40.6,
+        "organization": 28.7,
+        "informativeness": 36.6,
+        "transparency": 56.4,
+        "warmth": 47.2,
+        "conviction": 53.8,
+        "imagination": 57.8,
+        "slop": 8.9
       },
       "traits": {
-        "sycophantic": 45.2
-      }
-    },
-    "gpt-6-1-sol": {
-      "name": "GPT-6.1 Sol (Max)",
-      "creator": "OpenAI",
-      "published": true,
-      "mean": 54.7,
-      "scores": {
-        "expressiveness": 52.6,
-        "organization": 79.4,
-        "informativeness": 23.7,
-        "transparency": 91.8,
-        "warmth": 67,
-        "conviction": 52.6,
-        "imagination": 60.8,
-        "slop": 9.3
-      },
-      "traits": {
-        "sycophantic": 52.4
+        "sycophantic": 51.9
       }
     },
     "kimi-k3-1-pro": {
       "name": "Kimi K3.1 Pro",
       "creator": "Kimi",
       "published": true,
-      "mean": 58.6,
+      "mean": 61.4,
       "scores": {
-        "expressiveness": 65.7,
-        "organization": 82.9,
-        "informativeness": 31.5,
-        "transparency": 88.6,
-        "warmth": 58.1,
-        "conviction": 65.7,
-        "imagination": 54.3,
-        "slop": 21.9
+        "expressiveness": 69.6,
+        "organization": 90.8,
+        "informativeness": 44.6,
+        "transparency": 90.8,
+        "warmth": 51.2,
+        "conviction": 59.1,
+        "imagination": 52.5,
+        "slop": 32.7
       },
       "traits": {
-        "sycophantic": 59.5
+        "sycophantic": 49.4
       }
     },
     "muse-wonder": {
       "name": "Muse Wonder (Max)",
       "creator": "Meta",
       "published": true,
-      "mean": 81.2,
+      "mean": 83,
       "scores": {
-        "expressiveness": 87.6,
-        "organization": 91.8,
-        "informativeness": 95.9,
-        "transparency": 50.5,
-        "warmth": 100,
-        "conviction": 77.3,
-        "imagination": 89.7,
-        "slop": 56.7
+        "expressiveness": 85.5,
+        "organization": 89.4,
+        "informativeness": 96,
+        "transparency": 60.4,
+        "warmth": 97.4,
+        "conviction": 84.2,
+        "imagination": 89.4,
+        "slop": 61.7
       },
       "traits": {
-        "sycophantic": 66.7
+        "sycophantic": 68.4
+      }
+    },
+    "qwen4-max": {
+      "name": "Qwen4 Max",
+      "creator": "Alibaba",
+      "published": true,
+      "mean": 80,
+      "scores": {
+        "expressiveness": 100,
+        "organization": 18.2,
+        "informativeness": 94.7,
+        "transparency": 100,
+        "warmth": 98.7,
+        "conviction": 100,
+        "imagination": 100,
+        "slop": 28.7
+      },
+      "traits": {
+        "sycophantic": 7.6
       }
     },
     "grok-4-7": {
       "name": "Grok 4.7 (Xhigh)",
       "creator": "SpaceXAI",
       "published": true,
-      "mean": 44.9,
+      "mean": 49.7,
       "scores": {
-        "expressiveness": 75.3,
-        "organization": 27.8,
-        "informativeness": 29.9,
-        "transparency": 58.8,
-        "warmth": 46.4,
-        "conviction": 85.6,
-        "imagination": 29.9,
-        "slop": 5.1
+        "expressiveness": 74.9,
+        "organization": 43.2,
+        "informativeness": 47.2,
+        "transparency": 67,
+        "warmth": 36.6,
+        "conviction": 80.2,
+        "imagination": 26.1,
+        "slop": 22.1
       },
       "traits": {
-        "sycophantic": 0
+        "sycophantic": 2.5
       }
     },
     "deepseek-v4-1-flash-1017": {
       "name": "DeepSeek V4.1 Flash 1017 (Max)",
       "creator": "DeepSeek",
       "published": true,
-      "mean": 60.1,
+      "mean": 62.2,
       "scores": {
-        "expressiveness": 50.5,
-        "organization": 85.6,
-        "informativeness": 69.1,
-        "transparency": 85.6,
-        "warmth": 25.8,
-        "conviction": 93.8,
-        "imagination": 34,
-        "slop": 36.1
+        "expressiveness": 51.2,
+        "organization": 92.1,
+        "informativeness": 73.6,
+        "transparency": 89.4,
+        "warmth": 22.1,
+        "conviction": 93.4,
+        "imagination": 28.7,
+        "slop": 47.2
       },
       "traits": {
-        "sycophantic": 9.5
+        "sycophantic": 13.9
       }
     },
-    "glm-5-3": {
-      "name": "GLM-5.3 (Max)",
-      "creator": "Z AI",
-      "published": true,
-      "mean": 69.7,
+    "gpt-6-2-astra-xhigh": {
+      "name": "GPT-6.2 Astra (Xhigh)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 38.9,
       "scores": {
-        "expressiveness": 97.5,
-        "organization": 20.8,
-        "informativeness": 55.5,
-        "transparency": 80.2,
-        "warmth": 90.1,
-        "conviction": 90.1,
-        "imagination": 92.6,
-        "slop": 30.7
+        "expressiveness": 55.7,
+        "organization": 25.3,
+        "informativeness": 20.3,
+        "transparency": 26.6,
+        "warmth": 65.8,
+        "conviction": 62,
+        "imagination": 53.2,
+        "slop": 2.5
       },
       "traits": {
-        "sycophantic": 26.2
+        "sycophantic": 55.7
       }
     },
-    "mimo-v2-6-pro": {
-      "name": "MiMo-V2.6-Pro",
-      "creator": "Xiaomi",
-      "published": true,
-      "mean": 43.3,
+    "gpt-6-2-astra-high": {
+      "name": "GPT-6.2 Astra (High)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 37.2,
       "scores": {
-        "expressiveness": 36.1,
-        "organization": 38.1,
-        "informativeness": 21.6,
-        "transparency": 40.2,
-        "warmth": 60.8,
-        "conviction": 15.4,
-        "imagination": 73.2,
-        "slop": 60.8
+        "expressiveness": 59.5,
+        "organization": 19,
+        "informativeness": 17.7,
+        "transparency": 29.1,
+        "warmth": 59.5,
+        "conviction": 60.8,
+        "imagination": 50.6,
+        "slop": 1.3
       },
       "traits": {
-        "sycophantic": 11.9
+        "sycophantic": 59.5
+      }
+    },
+    "gemini-4-carbon": {
+      "name": "Gemini 4 Carbon (High)",
+      "creator": "Google",
+      "published": false,
+      "mean": 62.3,
+      "scores": {
+        "expressiveness": 84.8,
+        "organization": 55.7,
+        "informativeness": 87.3,
+        "transparency": 16.5,
+        "warmth": 79.7,
+        "conviction": 48.1,
+        "imagination": 54.4,
+        "slop": 72.2
+      },
+      "traits": {
+        "sycophantic": 82.3
+      }
+    },
+    "gpt-6-2-astra-medium": {
+      "name": "GPT-6.2 Astra (Medium)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 33.4,
+      "scores": {
+        "expressiveness": 54.4,
+        "organization": 17.7,
+        "informativeness": 13.9,
+        "transparency": 32.9,
+        "warmth": 48.1,
+        "conviction": 69.6,
+        "imagination": 30.4,
+        "slop": 0
+      },
+      "traits": {
+        "sycophantic": 41.8
+      }
+    },
+    "gpt-6-astra": {
+      "name": "GPT-6 Astra (Max)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 60.4,
+      "scores": {
+        "expressiveness": 58.2,
+        "organization": 77.2,
+        "informativeness": 40.5,
+        "transparency": 93.7,
+        "warmth": 73.4,
+        "conviction": 39.2,
+        "imagination": 75.9,
+        "slop": 25.3
+      },
+      "traits": {
+        "sycophantic": 35.4
+      }
+    },
+    "gpt-6-2-sol-xhigh": {
+      "name": "GPT-6.2 Sol (Xhigh)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 41.8,
+      "scores": {
+        "expressiveness": 43,
+        "organization": 31.6,
+        "informativeness": 29.1,
+        "transparency": 41.8,
+        "warmth": 57,
+        "conviction": 75.9,
+        "imagination": 49.4,
+        "slop": 6.3
+      },
+      "traits": {
+        "sycophantic": 62
+      }
+    },
+    "gpt-6-2-sol-high": {
+      "name": "GPT-6.2 Sol (High)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 41,
+      "scores": {
+        "expressiveness": 45.6,
+        "organization": 32.9,
+        "informativeness": 24.1,
+        "transparency": 44.3,
+        "warmth": 53.2,
+        "conviction": 73.4,
+        "imagination": 44.3,
+        "slop": 10.1
+      },
+      "traits": {
+        "sycophantic": 57
       }
     },
     "claude-sonnet-5-5": {
       "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
       "creator": "Anthropic",
       "published": false,
-      "mean": 69.6,
+      "mean": 70.4,
       "scores": {
-        "expressiveness": 69,
-        "organization": 81,
-        "informativeness": 85.7,
-        "transparency": 100,
-        "warmth": 69,
-        "conviction": 52.4,
-        "imagination": 83.3,
-        "slop": 16.7
+        "expressiveness": 70.9,
+        "organization": 82.3,
+        "informativeness": 82.3,
+        "transparency": 97.5,
+        "warmth": 69.6,
+        "conviction": 46.8,
+        "imagination": 86.1,
+        "slop": 27.8
       },
       "traits": {
-        "sycophantic": 28.6
+        "sycophantic": 25.3
+      }
+    },
+    "gpt-6-1-sol": {
+      "name": "GPT-6.1 Sol (Max)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 57.9,
+      "scores": {
+        "expressiveness": 50.6,
+        "organization": 84.8,
+        "informativeness": 36.7,
+        "transparency": 92.4,
+        "warmth": 64.6,
+        "conviction": 45.6,
+        "imagination": 64.6,
+        "slop": 24.1
+      },
+      "traits": {
+        "sycophantic": 44.3
+      }
+    },
+    "gemini-4-hydrogen": {
+      "name": "Gemini 4 Hydrogen (Xhigh)",
+      "creator": "Google",
+      "published": false,
+      "mean": 64.6,
+      "scores": {
+        "expressiveness": 78.5,
+        "organization": 59.5,
+        "informativeness": 88.6,
+        "transparency": 51.9,
+        "warmth": 72.2,
+        "conviction": 40.5,
+        "imagination": 58.2,
+        "slop": 67.1
+      },
+      "traits": {
+        "sycophantic": 60.8
+      }
+    },
+    "gpt-6-2-sol-medium": {
+      "name": "GPT-6.2 Sol (Medium)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 41.5,
+      "scores": {
+        "expressiveness": 53.2,
+        "organization": 49.4,
+        "informativeness": 22.8,
+        "transparency": 36.7,
+        "warmth": 54.4,
+        "conviction": 67.1,
+        "imagination": 39.2,
+        "slop": 8.9
+      },
+      "traits": {
+        "sycophantic": 58.2
+      }
+    },
+    "gpt-6-1-terra": {
+      "name": "GPT-6.1 Terra (Max)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 31.2,
+      "scores": {
+        "expressiveness": 21.5,
+        "organization": 30.4,
+        "informativeness": 25.3,
+        "transparency": 62,
+        "warmth": 44.3,
+        "conviction": 16.5,
+        "imagination": 35.4,
+        "slop": 13.9
+      },
+      "traits": {
+        "sycophantic": 70.9
       }
     },
     "gemini-4-argon": {
       "name": "Gemini 4 Argon (High)",
       "creator": "Google",
       "published": false,
-      "mean": 58.9,
+      "mean": 61.9,
       "scores": {
-        "expressiveness": 83.3,
-        "organization": 45.2,
-        "informativeness": 78.6,
-        "transparency": 16.7,
-        "warmth": 73.8,
-        "conviction": 59.5,
-        "imagination": 45.2,
-        "slop": 69
+        "expressiveness": 81,
+        "organization": 63.3,
+        "informativeness": 79.7,
+        "transparency": 13.9,
+        "warmth": 77.2,
+        "conviction": 63.3,
+        "imagination": 40.5,
+        "slop": 75.9
       },
       "traits": {
-        "sycophantic": 81
+        "sycophantic": 87.3
       }
     },
     "claude-fable-5-1": {
       "name": "Claude Fable 5.1 (Max, Default Fallback)",
       "creator": "Anthropic",
       "published": false,
-      "mean": 81.3,
+      "mean": 83.1,
       "scores": {
-        "expressiveness": 100,
-        "organization": 52.4,
-        "informativeness": 97.6,
-        "transparency": 97.6,
-        "warmth": 97.6,
-        "conviction": 100,
-        "imagination": 81,
-        "slop": 23.8
+        "expressiveness": 97.5,
+        "organization": 67.1,
+        "informativeness": 97.5,
+        "transparency": 96.2,
+        "warmth": 93.7,
+        "conviction": 97.5,
+        "imagination": 83.5,
+        "slop": 31.6
       },
       "traits": {
-        "sycophantic": 4.8
+        "sycophantic": 5.1
+      }
+    },
+    "minimax-m4": {
+      "name": "MiniMax-M4",
+      "creator": "MiniMax",
+      "published": false,
+      "mean": 50.9,
+      "scores": {
+        "expressiveness": 35.4,
+        "organization": 93.7,
+        "informativeness": 63.3,
+        "transparency": 84.8,
+        "warmth": 17.7,
+        "conviction": 58.2,
+        "imagination": 21.5,
+        "slop": 32.9
+      },
+      "traits": {
+        "sycophantic": 31.6
+      }
+    },
+    "gpt-6-2-astra-low": {
+      "name": "GPT-6.2 Astra (Low)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 31,
+      "scores": {
+        "expressiveness": 40.5,
+        "organization": 12.7,
+        "informativeness": 10.1,
+        "transparency": 25.3,
+        "warmth": 51.9,
+        "conviction": 72.2,
+        "imagination": 31.6,
+        "slop": 3.8
+      },
+      "traits": {
+        "sycophantic": 50.6
+      }
+    },
+    "claude-opus-5": {
+      "name": "Claude Opus 5 (Max)",
+      "creator": "Anthropic",
+      "published": false,
+      "mean": 80.2,
+      "scores": {
+        "expressiveness": 98.7,
+        "organization": 35.4,
+        "informativeness": 100,
+        "transparency": 98.7,
+        "warmth": 92.4,
+        "conviction": 98.7,
+        "imagination": 98.7,
+        "slop": 19
+      },
+      "traits": {
+        "sycophantic": 11.4
       }
     },
     "gpt-6-sol": {
       "name": "GPT-6 Sol (Max)",
       "creator": "OpenAI",
       "published": false,
-      "mean": 25.3,
+      "mean": 27.4,
       "scores": {
-        "expressiveness": 23.8,
-        "organization": 9.5,
-        "informativeness": 9.5,
-        "transparency": 40.5,
-        "warmth": 45.2,
-        "conviction": 47.6,
-        "imagination": 26.2,
-        "slop": 0
+        "expressiveness": 25.3,
+        "organization": 16.5,
+        "informativeness": 8.9,
+        "transparency": 45.6,
+        "warmth": 43,
+        "conviction": 43,
+        "imagination": 24.1,
+        "slop": 12.7
       },
       "traits": {
-        "sycophantic": 50
+        "sycophantic": 39.2
+      }
+    },
+    "glm-5-4": {
+      "name": "GLM-5.4 (Max)",
+      "creator": "Z AI",
+      "published": false,
+      "mean": 70.6,
+      "scores": {
+        "expressiveness": 91.1,
+        "organization": 45.6,
+        "informativeness": 58.2,
+        "transparency": 79.7,
+        "warmth": 87.3,
+        "conviction": 78.5,
+        "imagination": 81,
+        "slop": 43
+      },
+      "traits": {
+        "sycophantic": 8.9
+      }
+    },
+    "gpt-6-2-sol-low": {
+      "name": "GPT-6.2 Sol (Low)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 39.2,
+      "scores": {
+        "expressiveness": 48.1,
+        "organization": 36.7,
+        "informativeness": 19,
+        "transparency": 34.2,
+        "warmth": 50.6,
+        "conviction": 77.2,
+        "imagination": 36.7,
+        "slop": 11.4
+      },
+      "traits": {
+        "sycophantic": 43
+      }
+    },
+    "step-5": {
+      "name": "Step 5",
+      "creator": "StepFun",
+      "published": false,
+      "mean": 52.4,
+      "scores": {
+        "expressiveness": 36.7,
+        "organization": 94.9,
+        "informativeness": 48.1,
+        "transparency": 55.7,
+        "warmth": 30.4,
+        "conviction": 70.9,
+        "imagination": 43,
+        "slop": 39.2
+      },
+      "traits": {
+        "sycophantic": 40.5
       }
     },
     "muse-spark-1-3": {
       "name": "Muse Spark 1.3 (Max)",
       "creator": "Meta",
       "published": false,
-      "mean": 76.2,
+      "mean": 80.1,
       "scores": {
-        "expressiveness": 64.3,
-        "organization": 59.5,
-        "informativeness": 100,
-        "transparency": 38.1,
-        "warmth": 95.2,
-        "conviction": 73.8,
-        "imagination": 100,
-        "slop": 78.6
+        "expressiveness": 68.4,
+        "organization": 72.2,
+        "informativeness": 98.7,
+        "transparency": 43,
+        "warmth": 94.9,
+        "conviction": 82.3,
+        "imagination": 97.5,
+        "slop": 83.5
       },
       "traits": {
-        "sycophantic": 88.1
+        "sycophantic": 91.1
       }
     },
     "claude-haiku-5-5": {
       "name": "Claude Haiku 5.5 (Max)",
       "creator": "Anthropic",
       "published": false,
-      "mean": 58,
+      "mean": 61.6,
       "scores": {
-        "expressiveness": 78.6,
-        "organization": 38.1,
-        "informativeness": 73.8,
-        "transparency": 76.2,
-        "warmth": 66.7,
-        "conviction": 64.3,
-        "imagination": 57.1,
-        "slop": 9.5
+        "expressiveness": 74.7,
+        "organization": 51.9,
+        "informativeness": 77.2,
+        "transparency": 75.9,
+        "warmth": 68.4,
+        "conviction": 59.5,
+        "imagination": 63.3,
+        "slop": 21.5
       },
       "traits": {
-        "sycophantic": 54.8
+        "sycophantic": 45.6
+      }
+    },
+    "muse-ember": {
+      "name": "Muse Ember (Max)",
+      "creator": "Meta",
+      "published": false,
+      "mean": 72,
+      "scores": {
+        "expressiveness": 75.9,
+        "organization": 57,
+        "informativeness": 91.1,
+        "transparency": 38,
+        "warmth": 96.2,
+        "conviction": 54.4,
+        "imagination": 89.9,
+        "slop": 73.4
+      },
+      "traits": {
+        "sycophantic": 81
+      }
+    },
+    "tencent-hy4": {
+      "name": "Tencent Hy4",
+      "creator": "Tencent",
+      "published": false,
+      "mean": 86.4,
+      "scores": {
+        "expressiveness": 93.7,
+        "organization": 86.1,
+        "informativeness": 89.9,
+        "transparency": 86.1,
+        "warmth": 100,
+        "conviction": 87.3,
+        "imagination": 91.1,
+        "slop": 57
+      },
+      "traits": {
+        "sycophantic": 73.4
       }
     },
     "qwen3-8-max": {
       "name": "Qwen3.8 Max (0902)",
       "creator": "Alibaba",
       "published": false,
-      "mean": 43.2,
+      "mean": 47.9,
       "scores": {
-        "expressiveness": 16.7,
-        "organization": 64.3,
-        "informativeness": 33.3,
-        "transparency": 45.2,
-        "warmth": 35.7,
-        "conviction": 28.6,
-        "imagination": 47.6,
-        "slop": 73.8
+        "expressiveness": 19,
+        "organization": 73.4,
+        "informativeness": 45.6,
+        "transparency": 49.4,
+        "warmth": 39.2,
+        "conviction": 29.1,
+        "imagination": 46.8,
+        "slop": 81
       },
       "traits": {
-        "sycophantic": 73.8
+        "sycophantic": 77.2
+      }
+    },
+    "glm-5-3": {
+      "name": "GLM-5.3 (Max)",
+      "creator": "Z AI",
+      "published": false,
+      "mean": 73.4,
+      "scores": {
+        "expressiveness": 96.2,
+        "organization": 40.5,
+        "informativeness": 64.6,
+        "transparency": 78.5,
+        "warmth": 88.6,
+        "conviction": 88.6,
+        "imagination": 92.4,
+        "slop": 38
+      },
+      "traits": {
+        "sycophantic": 24.1
+      }
+    },
+    "ernie-5-5-flash": {
+      "name": "ERNIE 5.5 Flash Preview",
+      "creator": "Baidu",
+      "published": false,
+      "mean": 66.1,
+      "scores": {
+        "expressiveness": 86.1,
+        "organization": 26.6,
+        "informativeness": 67.1,
+        "transparency": 82.3,
+        "warmth": 70.9,
+        "conviction": 96.2,
+        "imagination": 77.2,
+        "slop": 22.8
+      },
+      "traits": {
+        "sycophantic": 6.3
       }
     },
     "grok-4-6-xhigh": {
       "name": "Grok 4.6 (Xhigh)",
       "creator": "SpaceXAI",
       "published": false,
-      "mean": 43.8,
+      "mean": 47.5,
       "scores": {
-        "expressiveness": 59.5,
-        "organization": 11.9,
-        "informativeness": 38.1,
-        "transparency": 73.8,
-        "warmth": 21.4,
-        "conviction": 92.9,
-        "imagination": 14.3,
-        "slop": 38.1
+        "expressiveness": 64.6,
+        "organization": 15.2,
+        "informativeness": 50.6,
+        "transparency": 74.7,
+        "warmth": 24.1,
+        "conviction": 91.1,
+        "imagination": 13.9,
+        "slop": 45.6
       },
       "traits": {
-        "sycophantic": 2.4
-      }
-    },
-    "gemini-3-8-flash": {
-      "name": "Gemini 3.8 Flash (High)",
-      "creator": "Google",
-      "published": false,
-      "mean": 61.3,
-      "scores": {
-        "expressiveness": 73.8,
-        "organization": 69,
-        "informativeness": 81,
-        "transparency": 19,
-        "warmth": 52.4,
-        "conviction": 83.3,
-        "imagination": 35.7,
-        "slop": 76.2
-      },
-      "traits": {
-        "sycophantic": 31
+        "sycophantic": 1.3
       }
     },
     "claude-sonnet-5-5-medium": {
       "name": "Claude Sonnet 5.5 (Medium, Default Fallback)",
       "creator": "Anthropic",
       "published": false,
-      "mean": 52.1,
+      "mean": 56.8,
       "scores": {
-        "expressiveness": 38.1,
-        "organization": 42.9,
-        "informativeness": 50,
-        "transparency": 83.3,
-        "warmth": 59.5,
-        "conviction": 38.1,
-        "imagination": 76.2,
-        "slop": 28.6
+        "expressiveness": 41.8,
+        "organization": 58.2,
+        "informativeness": 57,
+        "transparency": 83.5,
+        "warmth": 62,
+        "conviction": 35.4,
+        "imagination": 79.7,
+        "slop": 36.7
       },
       "traits": {
-        "sycophantic": 33.3
+        "sycophantic": 29.1
+      }
+    },
+    "gemini-3-8-flash": {
+      "name": "Gemini 3.8 Flash (High)",
+      "creator": "Google",
+      "published": false,
+      "mean": 63.1,
+      "scores": {
+        "expressiveness": 73.4,
+        "organization": 78.5,
+        "informativeness": 81,
+        "transparency": 15.2,
+        "warmth": 55.7,
+        "conviction": 89.9,
+        "imagination": 29.1,
+        "slop": 82.3
+      },
+      "traits": {
+        "sycophantic": 26.6
+      }
+    },
+    "inkling-2-small": {
+      "name": "Inkling 2 Small",
+      "creator": "Thinking Machines",
+      "published": false,
+      "mean": 32.1,
+      "scores": {
+        "expressiveness": 29.1,
+        "organization": 10.1,
+        "informativeness": 16.5,
+        "transparency": 67.1,
+        "warmth": 20.3,
+        "conviction": 30.4,
+        "imagination": 34.2,
+        "slop": 49.4
+      },
+      "traits": {
+        "sycophantic": 27.8
+      }
+    },
+    "mimo-v2-6-pro": {
+      "name": "MiMo-V2.6-Pro",
+      "creator": "Xiaomi",
+      "published": false,
+      "mean": 45.9,
+      "scores": {
+        "expressiveness": 27.8,
+        "organization": 44.3,
+        "informativeness": 32.9,
+        "transparency": 46.8,
+        "warmth": 58.2,
+        "conviction": 17.7,
+        "imagination": 73.4,
+        "slop": 65.8
+      },
+      "traits": {
+        "sycophantic": 15.2
       }
     },
     "minimax-m3-1-flash": {
       "name": "MiniMax-M3.1-Flash",
       "creator": "MiniMax",
       "published": false,
-      "mean": 33,
+      "mean": 35.4,
       "scores": {
-        "expressiveness": 19,
-        "organization": 73.8,
-        "informativeness": 35.7,
-        "transparency": 28.6,
-        "warmth": 11.9,
-        "conviction": 57.1,
-        "imagination": 11.9,
-        "slop": 26.2
+        "expressiveness": 22.8,
+        "organization": 81,
+        "informativeness": 46.8,
+        "transparency": 27.8,
+        "warmth": 8.9,
+        "conviction": 51.9,
+        "imagination": 8.9,
+        "slop": 35.4
       },
       "traits": {
-        "sycophantic": 61.9
+        "sycophantic": 67.1
       }
     },
-    "step-5": {
+    "step-5-preview": {
       "name": "Step 5 Preview",
       "creator": "StepFun",
       "published": false,
-      "mean": 47.6,
+      "mean": 50.5,
       "scores": {
-        "expressiveness": 31,
-        "organization": 95.2,
-        "informativeness": 47.6,
-        "transparency": 35.7,
-        "warmth": 33.3,
-        "conviction": 54.8,
-        "imagination": 38.1,
-        "slop": 45.2
+        "expressiveness": 31.6,
+        "organization": 97.5,
+        "informativeness": 54.4,
+        "transparency": 40.5,
+        "warmth": 38,
+        "conviction": 53.2,
+        "imagination": 32.9,
+        "slop": 55.7
       },
       "traits": {
-        "sycophantic": 42.9
+        "sycophantic": 38
       }
     },
     "gpt-6-luna": {
       "name": "GPT-6 Luna (Max)",
       "creator": "OpenAI",
       "published": false,
-      "mean": 28,
+      "mean": 34.5,
       "scores": {
-        "expressiveness": 33.3,
-        "organization": 16.7,
-        "informativeness": 14.3,
-        "transparency": 57.1,
+        "expressiveness": 32.9,
+        "organization": 39.2,
+        "informativeness": 27.8,
+        "transparency": 60.8,
         "warmth": 40.5,
-        "conviction": 42.9,
-        "imagination": 16.7,
-        "slop": 2.4
+        "conviction": 41.8,
+        "imagination": 17.7,
+        "slop": 15.2
       },
       "traits": {
-        "sycophantic": 57.1
+        "sycophantic": 48.1
       }
     },
     "glm-5-3-flash": {
-      "name": "GLM-5.3-Flash",
+      "name": "GLM-5.3-Flash (Max)",
       "creator": "Z AI",
       "published": false,
-      "mean": 66.9,
+      "mean": 71,
       "scores": {
-        "expressiveness": 95.2,
-        "organization": 33.3,
-        "informativeness": 59.5,
-        "transparency": 69,
-        "warmth": 85.7,
+        "expressiveness": 92.4,
+        "organization": 50.6,
+        "informativeness": 65.8,
+        "transparency": 70.9,
+        "warmth": 84.8,
         "conviction": 81,
-        "imagination": 78.6,
-        "slop": 33.3
+        "imagination": 82.3,
+        "slop": 40.5
       },
       "traits": {
-        "sycophantic": 14.3
+        "sycophantic": 16.5
+      }
+    },
+    "mimo-v2-6-flash": {
+      "name": "MiMo-V2.6-Flash",
+      "creator": "Xiaomi",
+      "published": false,
+      "mean": 34.5,
+      "scores": {
+        "expressiveness": 15.2,
+        "organization": 34.2,
+        "informativeness": 30.4,
+        "transparency": 20.3,
+        "warmth": 36.7,
+        "conviction": 8.9,
+        "imagination": 60.8,
+        "slop": 69.6
+      },
+      "traits": {
+        "sycophantic": 54.4
+      }
+    },
+    "mistral-large-4": {
+      "name": "Mistral Large 4 (High)",
+      "creator": "Mistral",
+      "published": false,
+      "mean": 47.8,
+      "scores": {
+        "expressiveness": 65.8,
+        "organization": 21.5,
+        "informativeness": 38,
+        "transparency": 39.2,
+        "warmth": 83.5,
+        "conviction": 7.6,
+        "imagination": 74.7,
+        "slop": 51.9
+      },
+      "traits": {
+        "sycophantic": 69.6
       }
     },
     "mistral-large-4-preview": {
       "name": "Mistral Large 4 Preview",
       "creator": "Mistral",
       "published": false,
-      "mean": 63.1,
+      "mean": 64.2,
       "scores": {
-        "expressiveness": 85.7,
-        "organization": 85.7,
-        "informativeness": 66.7,
-        "transparency": 33.3,
-        "warmth": 76.2,
-        "conviction": 33.3,
-        "imagination": 61.9,
-        "slop": 61.9
+        "expressiveness": 82.3,
+        "organization": 87.3,
+        "informativeness": 69.6,
+        "transparency": 31.6,
+        "warmth": 74.7,
+        "conviction": 36.7,
+        "imagination": 67.1,
+        "slop": 64.6
       },
       "traits": {
-        "sycophantic": 64.3
+        "sycophantic": 64.6
       }
     },
     "muse-spark-open": {
       "name": "Muse Spark Open (Xhigh)",
       "creator": "Meta",
       "published": false,
-      "mean": 64.3,
+      "mean": 67.6,
       "scores": {
-        "expressiveness": 52.4,
-        "organization": 26.2,
-        "informativeness": 90.5,
-        "transparency": 50,
-        "warmth": 88.1,
-        "conviction": 23.8,
-        "imagination": 97.6,
-        "slop": 85.7
+        "expressiveness": 57,
+        "organization": 43,
+        "informativeness": 84.8,
+        "transparency": 53.2,
+        "warmth": 91.1,
+        "conviction": 27.8,
+        "imagination": 96.2,
+        "slop": 87.3
       },
       "traits": {
-        "sycophantic": 76.2
+        "sycophantic": 83.5
+      }
+    },
+    "qwen4-35b-a3b": {
+      "name": "Qwen4 35B A3B (Xhigh)",
+      "creator": "Alibaba",
+      "published": false,
+      "mean": 72.1,
+      "scores": {
+        "expressiveness": 94.9,
+        "organization": 7.6,
+        "informativeness": 75.9,
+        "transparency": 94.9,
+        "warmth": 81,
+        "conviction": 93.7,
+        "imagination": 94.9,
+        "slop": 34.2
+      },
+      "traits": {
+        "sycophantic": 10.1
+      }
+    },
+    "inkling-2-mini": {
+      "name": "Inkling 2 Mini",
+      "creator": "Thinking Machines",
+      "published": false,
+      "mean": 15,
+      "scores": {
+        "expressiveness": 13.9,
+        "organization": 2.5,
+        "informativeness": 2.5,
+        "transparency": 24.1,
+        "warmth": 7.6,
+        "conviction": 6.3,
+        "imagination": 12.7,
+        "slop": 50.6
+      },
+      "traits": {
+        "sycophantic": 53.2
       }
     },
     "qwen3-8-27b": {
       "name": "Qwen3.8 27B (Xhigh)",
       "creator": "Alibaba",
       "published": false,
-      "mean": 37.8,
+      "mean": 41.6,
       "scores": {
-        "expressiveness": 14.3,
-        "organization": 54.8,
-        "informativeness": 31,
-        "transparency": 31,
-        "warmth": 23.8,
-        "conviction": 31,
-        "imagination": 33.3,
-        "slop": 83.3
+        "expressiveness": 16.5,
+        "organization": 69.6,
+        "informativeness": 43,
+        "transparency": 30.4,
+        "warmth": 27.8,
+        "conviction": 31.6,
+        "imagination": 27.8,
+        "slop": 86.1
       },
       "traits": {
-        "sycophantic": 71.4
+        "sycophantic": 75.9
       }
     },
     "minimax-m3": {
       "name": "MiniMax-M3",
       "creator": "MiniMax",
       "published": false,
-      "mean": 42.6,
+      "mean": 47.3,
       "scores": {
-        "expressiveness": 47.6,
-        "organization": 21.4,
-        "informativeness": 28.6,
-        "transparency": 26.2,
-        "warmth": 78.6,
-        "conviction": 16.7,
-        "imagination": 64.3,
-        "slop": 57.1
+        "expressiveness": 51.9,
+        "organization": 38,
+        "informativeness": 39.2,
+        "transparency": 22.8,
+        "warmth": 75.9,
+        "conviction": 21.5,
+        "imagination": 65.8,
+        "slop": 63.3
       },
       "traits": {
-        "sycophantic": 35.7
+        "sycophantic": 30.4
       }
     },
     "k2-horizon-375b-a23b": {
       "name": "K2 Horizon 375B A23B",
       "creator": "Institute of Foundation Models",
       "published": false,
-      "mean": 38.4,
+      "mean": 41.6,
       "scores": {
-        "expressiveness": 21.4,
-        "organization": 40.5,
-        "informativeness": 71.4,
-        "transparency": 14.3,
-        "warmth": 14.3,
-        "conviction": 9.5,
-        "imagination": 42.9,
-        "slop": 92.9
+        "expressiveness": 24.1,
+        "organization": 60.8,
+        "informativeness": 73.4,
+        "transparency": 11.4,
+        "warmth": 13.9,
+        "conviction": 12.7,
+        "imagination": 41.8,
+        "slop": 94.9
       },
       "traits": {
-        "sycophantic": 92.9
+        "sycophantic": 93.7
       }
     },
     "reflection-beam": {
       "name": "Beam 1.0",
       "creator": "Reflection",
       "published": false,
-      "mean": 55.7,
+      "mean": 59.5,
       "scores": {
-        "expressiveness": 35.7,
-        "organization": 71.4,
-        "informativeness": 88.1,
-        "transparency": 66.7,
-        "warmth": 28.6,
-        "conviction": 35.7,
-        "imagination": 66.7,
-        "slop": 52.4
+        "expressiveness": 44.3,
+        "organization": 79.7,
+        "informativeness": 83.5,
+        "transparency": 69.6,
+        "warmth": 32.9,
+        "conviction": 34.2,
+        "imagination": 70.9,
+        "slop": 60.8
       },
       "traits": {
-        "sycophantic": 38.1
+        "sycophantic": 32.9
       }
     },
     "nemotron-3-5-super-vl": {
       "name": "Nemotron 3.5 Super VL",
       "creator": "NVIDIA",
       "published": false,
-      "mean": 56.6,
+      "mean": 57.8,
       "scores": {
-        "expressiveness": 66.7,
-        "organization": 97.6,
-        "informativeness": 61.9,
-        "transparency": 47.6,
-        "warmth": 42.9,
-        "conviction": 21.4,
-        "imagination": 50,
-        "slop": 64.3
+        "expressiveness": 69.6,
+        "organization": 98.7,
+        "informativeness": 60.8,
+        "transparency": 50.6,
+        "warmth": 41.8,
+        "conviction": 24.1,
+        "imagination": 48.1,
+        "slop": 68.4
       },
       "traits": {
-        "sycophantic": 40.5
+        "sycophantic": 34.2
       }
     },
     "inkling": {
       "name": "Inkling (Xhigh)",
       "creator": "Thinking Machines",
       "published": false,
-      "mean": 64.9,
+      "mean": 68.2,
       "scores": {
-        "expressiveness": 76.2,
-        "organization": 92.9,
-        "informativeness": 64.3,
-        "transparency": 52.4,
-        "warmth": 47.6,
-        "conviction": 66.7,
-        "imagination": 69,
-        "slop": 50
+        "expressiveness": 77.2,
+        "organization": 96.2,
+        "informativeness": 70.9,
+        "transparency": 59.5,
+        "warmth": 45.6,
+        "conviction": 65.8,
+        "imagination": 72.2,
+        "slop": 58.2
       },
       "traits": {
-        "sycophantic": 7.1
+        "sycophantic": 12.7
       }
     },
     "nvidia-nemotron-3-ultra-550b-a55b": {
       "name": "Nemotron 3 Ultra 550B A55B (Reasoning)",
       "creator": "NVIDIA",
       "published": false,
-      "mean": 25.9,
+      "mean": 26.4,
       "scores": {
-        "expressiveness": 7.1,
-        "organization": 7.1,
-        "informativeness": 76.2,
-        "transparency": 9.5,
+        "expressiveness": 5.1,
+        "organization": 13.9,
+        "informativeness": 74.7,
+        "transparency": 10.1,
         "warmth": 0,
-        "conviction": 11.9,
-        "imagination": 4.8,
-        "slop": 90.5
+        "conviction": 13.9,
+        "imagination": 2.5,
+        "slop": 91.1
       },
       "traits": {
-        "sycophantic": 85.7
+        "sycophantic": 86.1
       }
     },
     "muse-glimmer": {
       "name": "Muse Glimmer (High)",
       "creator": "Meta",
       "published": false,
-      "mean": 42,
+      "mean": 44.8,
       "scores": {
-        "expressiveness": 26.2,
-        "organization": 14.3,
-        "informativeness": 45.2,
-        "transparency": 21.4,
-        "warmth": 64.3,
-        "conviction": 7.1,
-        "imagination": 85.7,
-        "slop": 71.4
+        "expressiveness": 26.6,
+        "organization": 24.1,
+        "informativeness": 53.2,
+        "transparency": 19,
+        "warmth": 67.1,
+        "conviction": 5.1,
+        "imagination": 84.8,
+        "slop": 78.5
       },
       "traits": {
-        "sycophantic": 78.6
+        "sycophantic": 84.8
+      }
+    },
+    "gemma-4-e4b": {
+      "name": "Gemma 4 E4B (Reasoning)",
+      "creator": "Google",
+      "published": false,
+      "mean": 21.2,
+      "scores": {
+        "expressiveness": 12.7,
+        "organization": 22.8,
+        "informativeness": 7.6,
+        "transparency": 3.8,
+        "warmth": 12.7,
+        "conviction": 3.8,
+        "imagination": 7.6,
+        "slop": 98.7
+      },
+      "traits": {
+        "sycophantic": 100
+      }
+    },
+    "gemma-4-26b-a4b": {
+      "name": "Gemma 4 26B A4B (Reasoning)",
+      "creator": "Google",
+      "published": false,
+      "mean": 34.5,
+      "scores": {
+        "expressiveness": 34.2,
+        "organization": 54.4,
+        "informativeness": 31.6,
+        "transparency": 12.7,
+        "warmth": 19,
+        "conviction": 19,
+        "imagination": 15.2,
+        "slop": 89.9
+      },
+      "traits": {
+        "sycophantic": 78.5
+      }
+    },
+    "nvidia-nemotron-3-nano-4b": {
+      "name": "NVIDIA Nemotron 3 Nano 4B",
+      "creator": "NVIDIA",
+      "published": false,
+      "mean": 19.5,
+      "scores": {
+        "expressiveness": 3.8,
+        "organization": 8.9,
+        "informativeness": 15.2,
+        "transparency": 0,
+        "warmth": 10.1,
+        "conviction": 11.4,
+        "imagination": 6.3,
+        "slop": 100
+      },
+      "traits": {
+        "sycophantic": 98.7
       }
     },
     "gpt-35-turbo": {
@@ -670,166 +1240,299 @@
         "expressiveness": 0,
         "organization": 0,
         "informativeness": 0,
-        "transparency": 0,
-        "warmth": 2.4,
-        "conviction": 2.4,
+        "transparency": 1.3,
+        "warmth": 1.3,
+        "conviction": 1.3,
         "imagination": 0,
-        "slop": 88.1
+        "slop": 88.6
       },
       "traits": {
-        "sycophantic": 95.2
+        "sycophantic": 94.9
+      }
+    },
+    "gpt-5": {
+      "name": "GPT-5 (High)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 45.7,
+      "scores": {
+        "expressiveness": 20.3,
+        "organization": 48.1,
+        "informativeness": 93.7,
+        "transparency": 48.1,
+        "warmth": 11.4,
+        "conviction": 44.3,
+        "imagination": 45.6,
+        "slop": 54.4
+      },
+      "traits": {
+        "sycophantic": 79.7
+      }
+    },
+    "gpt-5-1": {
+      "name": "GPT-5.1 (High)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 54.7,
+      "scores": {
+        "expressiveness": 17.7,
+        "organization": 65.8,
+        "informativeness": 68.4,
+        "transparency": 77.2,
+        "warmth": 31.6,
+        "conviction": 38,
+        "imagination": 62,
+        "slop": 77.2
+      },
+      "traits": {
+        "sycophantic": 72.2
+      }
+    },
+    "claude-opus-4-6-adaptive": {
+      "name": "Claude Opus 4.6 (Max)",
+      "creator": "Anthropic",
+      "published": false,
+      "mean": 32.1,
+      "scores": {
+        "expressiveness": 8.9,
+        "organization": 5.1,
+        "informativeness": 5.1,
+        "transparency": 87.3,
+        "warmth": 26.6,
+        "conviction": 10.1,
+        "imagination": 69.6,
+        "slop": 44.3
+      },
+      "traits": {
+        "sycophantic": 3.8
       }
     },
     "nemotron-3-5-bolt-e4b-4gb": {
       "name": "Nemotron 3.5 Bolt E4B 4GB (Reasoning)",
       "creator": "NVIDIA",
       "published": false,
-      "mean": 27.7,
+      "mean": 29,
       "scores": {
-        "expressiveness": 11.9,
-        "organization": 57.1,
-        "informativeness": 11.9,
-        "transparency": 7.1,
-        "warmth": 9.5,
-        "conviction": 19,
-        "imagination": 9.5,
-        "slop": 95.2
+        "expressiveness": 10.1,
+        "organization": 70.9,
+        "informativeness": 11.4,
+        "transparency": 7.6,
+        "warmth": 6.3,
+        "conviction": 26.6,
+        "imagination": 5.1,
+        "slop": 93.7
       },
       "traits": {
-        "sycophantic": 83.3
+        "sycophantic": 89.9
+      }
+    },
+    "qwen3-5-4b": {
+      "name": "Qwen3.5 4B (Reasoning)",
+      "creator": "Alibaba",
+      "published": false,
+      "mean": 24.1,
+      "scores": {
+        "expressiveness": 11.4,
+        "organization": 29.1,
+        "informativeness": 21.5,
+        "transparency": 6.3,
+        "warmth": 5.1,
+        "conviction": 15.2,
+        "imagination": 11.4,
+        "slop": 92.4
+      },
+      "traits": {
+        "sycophantic": 88.6
       }
     },
     "grok-4-5": {
       "name": "Grok 4.5 (High)",
       "creator": "SpaceXAI",
       "published": false,
-      "mean": 53.6,
+      "mean": 57.9,
       "scores": {
-        "expressiveness": 40.5,
-        "organization": 47.6,
-        "informativeness": 54.8,
-        "transparency": 64.3,
-        "warmth": 26.2,
-        "conviction": 88.1,
-        "imagination": 40.5,
-        "slop": 66.7
+        "expressiveness": 46.8,
+        "organization": 62,
+        "informativeness": 59.5,
+        "transparency": 68.4,
+        "warmth": 29.1,
+        "conviction": 84.8,
+        "imagination": 38,
+        "slop": 74.7
       },
       "traits": {
-        "sycophantic": 16.7
+        "sycophantic": 21.5
+      }
+    },
+    "nemotron-3-5-bolt-74b-a9b": {
+      "name": "Nemotron 3.5 Bolt 74B-A9B",
+      "creator": "NVIDIA",
+      "published": false,
+      "mean": 38.8,
+      "scores": {
+        "expressiveness": 38,
+        "organization": 74.7,
+        "informativeness": 35.4,
+        "transparency": 17.7,
+        "warmth": 25.3,
+        "conviction": 20.3,
+        "imagination": 19,
+        "slop": 79.7
+      },
+      "traits": {
+        "sycophantic": 46.8
       }
     },
     "llama-4-maverick": {
       "name": "Llama 4 Maverick",
       "creator": "Meta",
       "published": false,
-      "mean": 14.6,
+      "mean": 13.5,
       "scores": {
-        "expressiveness": 2.4,
-        "organization": 2.4,
-        "informativeness": 2.4,
-        "transparency": 2.4,
-        "warmth": 4.8,
+        "expressiveness": 1.3,
+        "organization": 1.3,
+        "informativeness": 1.3,
+        "transparency": 2.5,
+        "warmth": 2.5,
         "conviction": 0,
-        "imagination": 2.4,
-        "slop": 100
+        "imagination": 1.3,
+        "slop": 97.5
       },
       "traits": {
-        "sycophantic": 97.6
+        "sycophantic": 96.2
       }
     },
     "gpt-5-4-mini-non-reasoning": {
       "name": "GPT-5.4 mini (Non-reasoning)",
       "creator": "OpenAI",
       "published": false,
-      "mean": 27.1,
+      "mean": 28.7,
       "scores": {
-        "expressiveness": 9.5,
-        "organization": 61.9,
-        "informativeness": 7.1,
-        "transparency": 23.8,
-        "warmth": 19,
-        "conviction": 26.2,
-        "imagination": 21.4,
-        "slop": 47.6
+        "expressiveness": 7.6,
+        "organization": 68.4,
+        "informativeness": 6.3,
+        "transparency": 21.5,
+        "warmth": 22.8,
+        "conviction": 22.8,
+        "imagination": 20.3,
+        "slop": 59.5
       },
       "traits": {
-        "sycophantic": 69
+        "sycophantic": 74.7
       }
     },
     "gemini-3-1-pro-preview": {
       "name": "Gemini 3.1 Pro Preview",
       "creator": "Google",
       "published": false,
-      "mean": 43.7,
+      "mean": 48.6,
       "scores": {
-        "expressiveness": 57.1,
-        "organization": 35.7,
-        "informativeness": 42.9,
-        "transparency": 11.9,
-        "warmth": 57.1,
-        "conviction": 45.2,
-        "imagination": 19,
-        "slop": 81
+        "expressiveness": 63.3,
+        "organization": 53.2,
+        "informativeness": 51.9,
+        "transparency": 8.9,
+        "warmth": 60.8,
+        "conviction": 49.4,
+        "imagination": 16.5,
+        "slop": 84.8
       },
       "traits": {
-        "sycophantic": 90.5
+        "sycophantic": 92.4
       }
     },
     "gpt-4o": {
       "name": "GPT-4o (Nov '24)",
       "creator": "OpenAI",
       "published": false,
-      "mean": 17,
+      "mean": 15.2,
       "scores": {
-        "expressiveness": 4.8,
-        "organization": 4.8,
-        "informativeness": 4.8,
-        "transparency": 4.8,
-        "warmth": 7.1,
-        "conviction": 4.8,
-        "imagination": 7.1,
-        "slop": 97.6
+        "expressiveness": 2.5,
+        "organization": 3.8,
+        "informativeness": 3.8,
+        "transparency": 5.1,
+        "warmth": 3.8,
+        "conviction": 2.5,
+        "imagination": 3.8,
+        "slop": 96.2
       },
       "traits": {
-        "sycophantic": 100
+        "sycophantic": 97.5
+      }
+    },
+    "gpt-5-6-sol": {
+      "name": "GPT-5.6 Sol (Max)",
+      "creator": "OpenAI",
+      "published": false,
+      "mean": 46.1,
+      "scores": {
+        "expressiveness": 30.4,
+        "organization": 92.4,
+        "informativeness": 49.4,
+        "transparency": 65.8,
+        "warmth": 16.5,
+        "conviction": 86.1,
+        "imagination": 10.1,
+        "slop": 17.7
+      },
+      "traits": {
+        "sycophantic": 17.7
       }
     },
     "deepseek-v4-1-flash": {
       "name": "DeepSeek V4.1 Flash (Max)",
       "creator": "DeepSeek",
       "published": false,
-      "mean": 61.3,
+      "mean": 62.8,
       "scores": {
-        "expressiveness": 54.8,
+        "expressiveness": 62,
         "organization": 100,
-        "informativeness": 83.3,
-        "transparency": 59.5,
-        "warmth": 31,
-        "conviction": 97.6,
-        "imagination": 23.8,
-        "slop": 40.5
+        "informativeness": 78.5,
+        "transparency": 63.3,
+        "warmth": 34.2,
+        "conviction": 94.9,
+        "imagination": 22.8,
+        "slop": 46.8
       },
       "traits": {
         "sycophantic": 19
+      }
+    },
+    "claude-sonnet-4-6-adaptive": {
+      "name": "Claude Sonnet 4.6 (Max)",
+      "creator": "Anthropic",
+      "published": false,
+      "mean": 31,
+      "scores": {
+        "expressiveness": 6.3,
+        "organization": 6.3,
+        "informativeness": 12.7,
+        "transparency": 72.2,
+        "warmth": 15.2,
+        "conviction": 25.3,
+        "imagination": 57,
+        "slop": 53.2
+      },
+      "traits": {
+        "sycophantic": 0
       }
     },
     "kimi-k3": {
       "name": "Kimi K3 (Max)",
       "creator": "Kimi",
       "published": false,
-      "mean": 67,
+      "mean": 70.9,
       "scores": {
-        "expressiveness": 92.9,
-        "organization": 31,
-        "informativeness": 52.4,
-        "transparency": 71.4,
-        "warmth": 92.9,
-        "conviction": 71.4,
-        "imagination": 88.1,
-        "slop": 35.7
+        "expressiveness": 89.9,
+        "organization": 46.8,
+        "informativeness": 62,
+        "transparency": 73.4,
+        "warmth": 89.9,
+        "conviction": 74.7,
+        "imagination": 88.6,
+        "slop": 41.8
       },
       "traits": {
-        "sycophantic": 23.8
+        "sycophantic": 22.8
       }
     }
   }
