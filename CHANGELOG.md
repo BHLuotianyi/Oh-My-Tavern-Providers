@@ -1,10 +1,11 @@
 # 更新日志
 
-## 未发布
+## 2.6.1
 
 ### 修复
 
 - **用量页不显示走官方命令行工具的服务商**：Claude 订阅（走 Claude Code）和 Antigravity CLI 没有 OMTP 保存的凭据，用量页直接跳过了它们。现在由工具自己读取额度：Claude Code 运行 `claude -p /usage`（本地命令，不调用模型），显示当前会话与本周用量及重置时间；Antigravity CLI 运行 `agy usage --json`，显示各模型组的周度与 5 小时额度。
+- 额度读取与其他服务商一样缓存 60 秒；工具未安装时该行显示未安装，工具报错时显示工具的输出。更新时需要同时更新扩展和服务端插件（重新复制 `server-plugin` 到 `plugins/omtp` 并重启 SillyTavern），否则用量页仍是旧行为。
 
 ## 2.6.0
 

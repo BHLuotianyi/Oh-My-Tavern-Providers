@@ -1,7 +1,7 @@
 {
   "name": "omtp-gateway",
-  "version": "2.6.0",
-  "versionCode": 20,
+  "version": "2.6.1",
+  "versionCode": 21,
   "private": true,
   "type": "module",
   "engines": {
