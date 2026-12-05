@@ -166,7 +166,8 @@
 | 服务商 | 上游接口 | 返回内容 |
 |---|---|---|
 | OpenAI Codex | `GET chatgpt.com/backend-api/wham/usage` | 主次窗口与套餐名 |
-| Anthropic（Claude Pro / Max） | `GET api.anthropic.com/api/oauth/usage` | 5 小时与 7 天窗口、额外用量余额 |
+| Anthropic（Claude Pro / Max） | `GET api.anthropic.com/api/oauth/usage`；走 Claude Code 时运行 `claude -p /usage` | 5 小时与 7 天窗口、额外用量余额 |
+| Antigravity CLI | `agy usage --json` | 按模型组的周度与 5 小时窗口 |
 | Z.AI、智谱 Coding Plan | `GET api.z.ai/api/monitor/usage/quota/limit` | token、时间与额度窗口 |
 | Kimi Code | `GET api.kimi.com/coding/v1/usages` | 各周期窗口 |
 | MiniMax（国际 / 国内） | `GET {api.minimax.io, api.minimaxi.com}/v1/token_plan/remains` | 按模型的 5 小时与周度剩余 |

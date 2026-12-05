@@ -764,14 +764,17 @@ function registerStatsRoutes(router) {
                 if (!provider) break;
                 const resolved = await resolveProviderCredentials(current.keyStore, provider).catch(() => null);
                 // omp's usage page only lists providers it can actually read, and so
-                // do we: a provider without credentials would just be noise.
-                if (!resolved?.apiKey) {
+                // do we: a provider without credentials would just be noise. A
+                // subscription routed through its official CLI asks that CLI.
+                if (!resolved?.apiKey && !resolved?.cli?.path) {
                     continue;
                 }
                 // Subscription credentials expire: refresh before the quota
                 // call, exactly like the gateway context does. Otherwise the
                 // usage page reports 401 while chat completions still work.
-                const access = await resolveAccessToken(resolved, current.keyStore, fetch, current.root, provider.authLogin || null).catch(() => null);
+                const access = resolved.cli
+                    ? null
+                    : await resolveAccessToken(resolved, current.keyStore, fetch, current.root, provider.authLogin || null).catch(() => null);
                 const usageConfig = access?.apiKey ? { ...resolved, apiKey: access.apiKey } : resolved;
                 const spoofUserAgent = provider.requestHeaders?.spoofUserAgent || '';
                 rows.push(await fetchProviderUsage(provider.id, usageConfig, {

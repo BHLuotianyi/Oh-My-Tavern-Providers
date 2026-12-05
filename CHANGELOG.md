@@ -1,5 +1,11 @@
 # 更新日志
 
+## 未发布
+
+### 修复
+
+- **用量页不显示走官方命令行工具的服务商**：Claude 订阅（走 Claude Code）和 Antigravity CLI 没有 OMTP 保存的凭据，用量页直接跳过了它们。现在由工具自己读取额度：Claude Code 运行 `claude -p /usage`（本地命令，不调用模型），显示当前会话与本周用量及重置时间；Antigravity CLI 运行 `agy usage --json`，显示各模型组的周度与 5 小时额度。
+
 ## 2.6.0
 
 ### 变更

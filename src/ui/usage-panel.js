@@ -118,7 +118,8 @@ function renderRow(row) {
         fill.style.width = `${Math.max(1, Math.min(100, used))}%`;
         bar.append(fill);
         line.append(top, bar);
-        const meta = resetText(window.resetAt);
+        // Claude Code only states its resets as text ("resets Dec 9, 1am …").
+        const meta = resetText(window.resetAt) || window.note || '';
         if (meta) line.append(el('div', 'omtp-usage-reset', meta));
         card.append(line);
     }

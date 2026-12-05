@@ -166,7 +166,8 @@ Requests without a chat (quota polls, model discovery) use the `install-id` itse
 | Provider | Upstream endpoint | Returns |
 |---|---|---|
 | OpenAI Codex | `GET chatgpt.com/backend-api/wham/usage` | Primary and secondary windows, plan name |
-| Anthropic (Claude Pro / Max) | `GET api.anthropic.com/api/oauth/usage` | 5-hour and 7-day windows, extra-usage balance |
+| Anthropic (Claude Pro / Max) | `GET api.anthropic.com/api/oauth/usage`; `claude -p /usage` on the Claude Code route | 5-hour and 7-day windows, extra-usage balance |
+| Antigravity CLI | `agy usage --json` | Weekly and 5-hour windows per model group |
 | Z.AI, Zhipu Coding Plan | `GET api.z.ai/api/monitor/usage/quota/limit` | Token, time and quota windows |
 | Kimi Code | `GET api.kimi.com/coding/v1/usages` | Windows per period |
 | MiniMax (international / China) | `GET {api.minimax.io, api.minimaxi.com}/v1/token_plan/remains` | 5-hour and weekly remaining per model |

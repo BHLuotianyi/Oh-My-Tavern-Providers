@@ -90,7 +90,7 @@ Anthropic（Claude Pro/Max）和 Google Antigravity 默认通过运行 SillyTave
 - Claude Code 每次请求启动一次，整段对话随请求发送。
 - Antigravity CLI 以官方的 ACP 接口（`agy acp`）常驻运行，OMTP 写入 `~/.gemini/config/agents/omtp-chat.md` 这个自定义 agent，并通过 agy 的会话选项追加系统提示词。同一段聊天只是往后追加消息时，OMTP 沿用 agy 里的会话，只发送新的用户消息，响应更快，也更容易命中提示词缓存。重新生成、滑动换回复、编辑或删除历史消息、修改系统提示词（包括随对话变化的世界书、作者注释）、续写上一条回复时，会新开会话并发送整段对话。会话闲置 30 分钟后关闭，`agy` 进程闲置 10 分钟后退出。
 - 温度、top_p、停止词和输出上限无法传给这些工具，不会生效。推理强度对 Claude Code 映射到 `--effort`，对 Antigravity CLI 映射到它提供的思考等级（最高为“Extra”）。Antigravity CLI 支持内嵌图片（`data:`），不支持图片链接。
-- 用量标签页不显示这些服务商的额度。
+- 用量标签页通过工具自己读取额度：Claude Code 运行 `claude -p /usage`（本地命令，不调用模型），Antigravity CLI 运行 `agy usage --json`。
 - Anthropic 已保存或在 SillyTavern 中填写的普通 API 密钥（非订阅令牌）仍直接调用 Anthropic API，不经过 Claude Code。
 
 Anthropic 登录行上的 **改用原来的直连 OAuth 登录（不推荐）** 开关默认关闭。打开后恢复旧的方式：在面板中 OAuth 登录，网关以官方客户端的身份直接调用订阅接口。关闭时不提供登录按钮；如果之前保存过 OAuth 登录，可以用 **删除已保存的 OAuth 登录** 清除。Antigravity 没有这个开关：Google 只允许通过未经修改的官方 Antigravity 程序使用订阅。

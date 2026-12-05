@@ -1,6 +1,81 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { USAGE_PROVIDERS, clearUsageCache, fetchProviderUsage } from '../../server-plugin/lib/usage.mjs';
+
+/**
+ * A fake CLI that records its argv and prints `stdout`.
+ * @param {string} stdout
+ */
+function fakeCli(stdout) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omtp-usage-cli-'));
+    const file = path.join(dir, 'cli');
+    fs.writeFileSync(file, `#!/usr/bin/env node
+require('node:fs').writeFileSync(${JSON.stringify(path.join(dir, 'argv.json'))}, JSON.stringify(process.argv.slice(2)));
+process.stdout.write(${JSON.stringify(stdout)});
+`, { mode: 0o755 });
+    return {
+        cli: { path: file, workDir: path.join(dir, 'work'), label: 'Fake CLI' },
+        argv: () => JSON.parse(fs.readFileSync(path.join(dir, 'argv.json'), 'utf8')),
+    };
+}
+
+const skipOnWindows = { skip: process.platform === 'win32' ? 'fake CLI is a shebang script' : false };
+
+test('a Claude subscription on the Claude Code route reads its quota from `claude -p /usage`', skipOnWindows, async () => {
+    clearUsageCache();
+    const { cli, argv } = fakeCli(`${JSON.stringify({
+        type: 'result',
+        is_error: false,
+        result: 'You are currently using your subscription to power your Claude Code usage\n\n'
+            + 'Current session: 100% used · resets Dec 5, 9:50pm (Asia/Kuala_Lumpur)\n'
+            + 'Current week (all models): 14% used · resets Dec 9, 1am (Asia/Kuala_Lumpur)',
+    })}\n`);
+    const usage = await fetchProviderUsage('anthropic', { apiKey: '', cli }, { doFetch: async () => { throw new Error('no HTTP on the CLI route'); } });
+    assert.equal(usage.ok, true, usage.error);
+    assert.deepEqual(
+        usage.windows.map((window) => [window.label, window.usedPercent, window.note]),
+        [
+            ['Current session', 100, 'resets Dec 5, 9:50pm (Asia/Kuala_Lumpur)'],
+            ['Current week (all models)', 14, 'resets Dec 9, 1am (Asia/Kuala_Lumpur)'],
+        ],
+    );
+    assert.deepEqual(argv(), ['-p', '/usage', '--output-format', 'json']);
+});
+
+test('Antigravity CLI quota comes from `agy usage --json`', skipOnWindows, async () => {
+    clearUsageCache();
+    const bucket = (id, window, fraction, reset) => ({ id, window, name: 'Limit Remaining', remaining_fraction: fraction, reset_time: reset });
+    const { cli, argv } = fakeCli(`${JSON.stringify({
+        status: 'SUCCESS',
+        command: {
+            name: 'usage',
+            data: {
+                groups: [
+                    { name: 'Gemini Models', buckets: [bucket('gemini-weekly', 'weekly', 0.875, '2026-12-12T09:13:52Z'), bucket('gemini-5h', '5h', 0.5, '2026-12-05T14:13:52Z')] },
+                    { name: 'Claude and GPT models', buckets: [bucket('3p-weekly', 'weekly', 1, '1970-01-01T00:00:00Z')] },
+                ],
+            },
+        },
+    })}\n`);
+    assert.ok(USAGE_PROVIDERS.has('antigravity-cli'));
+    const usage = await fetchProviderUsage('antigravity-cli', { apiKey: '', cli });
+    assert.equal(usage.ok, true, usage.error);
+    assert.deepEqual(
+        usage.windows.map((window) => [window.label, window.usedPercent, window.resetAt]),
+        [
+            ['Gemini Models · Weekly', 12.5, '2026-12-12T09:13:52.000Z'],
+            ['Gemini Models · Five hour', 50, '2026-12-05T14:13:52.000Z'],
+            ['Claude and GPT models · Weekly', 0, null],
+        ],
+    );
+    assert.deepEqual(argv(), ['usage', '--json']);
+
+    const missing = await fetchProviderUsage('antigravity-cli', { apiKey: '', cli: { ...cli, path: '' } });
+    assert.equal(missing.error, 'Fake CLI is not installed');
+});
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 

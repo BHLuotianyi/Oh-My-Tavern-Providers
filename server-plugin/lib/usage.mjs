@@ -16,6 +16,7 @@
  */
 import { parseStructuredCredential } from './oauth.mjs';
 import { claudeCliUserAgent } from './client-versions.mjs';
+import { cliEnv, prepareWorkDir, runCliCommand, summarizeStderr } from './adapters/cli-common.mjs';
 
 const REQUEST_TIMEOUT_MS = 12_000;
 const CACHE_TTL_MS = 60_000;
@@ -674,6 +675,91 @@ async function cursorUsage(id, resolved, doFetch) {
     });
 }
 
+/* ------------------------------------------------------------------ */
+/* Official-CLI routes (`cli-routes.mjs`): the CLI reads its own quota */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The last JSON object a CLI printed, or null.
+ * @param {string} stdout
+ */
+function lastJson(stdout) {
+    const line = String(stdout || '').trim().split(/\r?\n/).reverse().find((entry) => entry.trim().startsWith('{'));
+    if (!line) return null;
+    try {
+        return JSON.parse(line);
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Claude Pro/Max through Claude Code: `claude -p /usage` runs the local
+ * `/usage` command (no model call) and prints lines such as
+ * `Current week (all models): 14% used · resets Dec 9, 1am (Asia/Tokyo)`.
+ * @param {{path:string, workDir:string, label:string}} cli
+ * @param {AbortSignal|null} signal
+ */
+async function claudeCliUsage(cli, signal) {
+    const cwd = await prepareWorkDir(cli.workDir);
+    const { code, stdout, stderr } = await runCliCommand(cli.path, ['-p', '/usage', '--output-format', 'json'], {
+        cwd,
+        env: cliEnv(),
+        signal,
+        timeoutMs: REQUEST_TIMEOUT_MS * 2,
+        label: cli.label,
+    });
+    const payload = lastJson(stdout);
+    if (!payload) return { ok: false, error: summarizeStderr(stderr) || `${cli.label} exited with code ${code}` };
+    const text = String(payload.result || '');
+    if (payload.is_error) return { ok: false, error: text.slice(0, 300) || `${cli.label} reported an error` };
+    const windows = [];
+    for (const line of text.split(/\r?\n/)) {
+        const match = /^(.+?):\s*(\d+(?:\.\d+)?)%\s*used(?:\s*·\s*(.+))?$/.exec(line.trim());
+        if (!match) continue;
+        const window = normalizeWindow({ label: match[1].trim(), usedPercent: Number(match[2]), note: match[3]?.trim() || '' });
+        if (window) windows.push(window);
+    }
+    return usageResult({ windows, source: 'claude /usage', emptyMessage: text.split(/\r?\n/)[0] || 'No usage windows' });
+}
+
+/**
+ * Google Antigravity through the Antigravity CLI: `agy usage --json` lists the
+ * weekly and 5-hour buckets per model group.
+ * @param {{path:string, workDir:string, label:string}} cli
+ * @param {AbortSignal|null} signal
+ */
+async function agyCliUsage(cli, signal) {
+    const cwd = await prepareWorkDir(cli.workDir);
+    const { code, stdout, stderr } = await runCliCommand(cli.path, ['usage', '--json'], {
+        cwd,
+        env: cliEnv({ AGY_CLI_DISABLE_AUTO_UPDATE: '1' }),
+        signal,
+        timeoutMs: REQUEST_TIMEOUT_MS * 2,
+        label: cli.label,
+    });
+    const payload = lastJson(stdout);
+    if (!payload) return { ok: false, error: summarizeStderr(stderr) || `${cli.label} exited with code ${code}` };
+    if (payload.status && payload.status !== 'SUCCESS') return { ok: false, error: String(payload.error || payload.status) };
+    const labels = { weekly: 'Weekly', '5h': 'Five hour' };
+    const windows = [];
+    for (const group of payload.command?.data?.groups || []) {
+        for (const bucket of group?.buckets || []) {
+            const remaining = toNumber(bucket?.remaining_fraction);
+            const resetAt = toIso(bucket?.reset_time);
+            const window = normalizeWindow({
+                label: [group?.name, labels[String(bucket?.window || '')] || String(bucket?.name || '').replace(/\s*Remaining$/i, '')]
+                    .filter(Boolean).join(' · ') || 'Quota',
+                remainingPercent: remaining === undefined ? undefined : remaining * 100,
+                // An untouched bucket reports the Unix epoch.
+                resetAt: resetAt && Date.parse(resetAt) > 0 ? resetAt : null,
+            });
+            if (window) windows.push(window);
+        }
+    }
+    return usageResult({ windows, source: 'agy usage', emptyMessage: 'No quota buckets' });
+}
+
 const ADAPTERS = {
     'openai-codex': codexUsage,
     'openai-codex-device': codexUsage,
@@ -696,27 +782,38 @@ const ADAPTERS = {
     umans: umansUsage,
 };
 
+/** Usage readers for providers routed through their official CLI. */
+const CLI_ADAPTERS = {
+    anthropic: claudeCliUsage,
+    'antigravity-cli': agyCliUsage,
+};
+
 /** Providers with a usage adapter. */
-export const USAGE_PROVIDERS = new Set(Object.keys(ADAPTERS));
+export const USAGE_PROVIDERS = new Set([...Object.keys(ADAPTERS), ...Object.keys(CLI_ADAPTERS)]);
 
 /**
- * Fetch usage for one provider.
+ * Fetch usage for one provider. A provider resolved onto its official CLI
+ * (`resolved.cli`) asks that CLI; the others call their usage endpoint.
  *
  * @param {string} providerId
- * @param {any} resolved Provider config (`apiKey`, `baseUrl`, `extraConfig`).
- * @param {{doFetch?: typeof fetch, refresh?: boolean, label?: string}} [options]
+ * @param {any} resolved Provider config (`apiKey`, `baseUrl`, `extraConfig`, `cli`).
+ * @param {{doFetch?: typeof fetch, refresh?: boolean, label?: string, signal?: AbortSignal|null}} [options]
  */
 export async function fetchProviderUsage(providerId, resolved, options = {}) {
     const id = String(providerId || '');
-    const adapter = ADAPTERS[id];
+    const cli = resolved?.cli || null;
+    const adapter = cli ? CLI_ADAPTERS[id] : ADAPTERS[id];
     const label = options.label || resolved?.label || id;
     if (!adapter) {
         return { id, label, supported: false, ok: false, windows: [], error: '' };
     }
-    if (!resolved?.apiKey) {
+    if (cli && !cli.path) {
+        return { id, label, supported: true, ok: false, windows: [], error: `${cli.label} is not installed` };
+    }
+    if (!cli && !resolved?.apiKey) {
         return { id, label, supported: true, ok: false, windows: [], error: 'No credentials' };
     }
-    const key = `${id}:${credentialsOf(resolved).token}`;
+    const key = cli ? `${id}:cli:${cli.path}` : `${id}:${credentialsOf(resolved).token}`;
     const cached = cache.get(key);
     const now = Date.now();
     if (!options.refresh && cached && now - cached.at < CACHE_TTL_MS) {
@@ -726,7 +823,7 @@ export async function fetchProviderUsage(providerId, resolved, options = {}) {
     const doFetch = options.doFetch || fetch;
     let result;
     try {
-        result = await adapter(id, resolved, doFetch, options);
+        result = cli ? await adapter(cli, options.signal || null) : await adapter(id, resolved, doFetch, options);
     } catch (error) {
         result = { ok: false, error: String(error?.message || error) };
     }
