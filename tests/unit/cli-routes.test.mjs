@@ -119,6 +119,27 @@ test('a missing CLI leaves the provider unavailable and points at the install gu
     assert.equal(routed.cli.installUrl, 'https://antigravity.google/docs/install?tab=cli');
 });
 
+test('on Windows agy is found in its install folder even when PATH predates the install', (t) => {
+    const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+    Object.defineProperty(process, 'platform', { ...platform, value: 'win32' });
+    t.after(() => {
+        Object.defineProperty(process, 'platform', platform);
+        clearCliLookupCache();
+    });
+    const localAppData = path.join(sandbox, 'LocalAppData');
+    const agyExe = path.join(localAppData, 'agy', 'bin', 'agy.EXE');
+    fs.mkdirSync(path.dirname(agyExe), { recursive: true });
+    fs.writeFileSync(agyExe, '');
+    clearCliLookupCache();
+    const routed = applyCliRoute(
+        { id: 'antigravity-cli', adapter: 'openai', apiKey: '', keySource: 'none', available: false },
+        sandbox,
+        { Path: path.join(sandbox, 'elsewhere'), PATHEXT: '.COM;.EXE', LOCALAPPDATA: localAppData },
+    );
+    assert.equal(routed.cli.path, agyExe);
+    assert.equal(routed.available, true);
+});
+
 test('agy-cli names the install guide when agy is missing', async () => {
     const response = await agy.chat(
         { messages: CHAT },

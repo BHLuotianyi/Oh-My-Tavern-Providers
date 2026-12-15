@@ -1,5 +1,11 @@
 # 更新日志
 
+## 未发布
+
+### 修复
+
+- **Windows 上找不到 Antigravity CLI**：Antigravity CLI 在 Windows 上安装到 `%LOCALAPPDATA%\agy\bin`，安装程序把它加入用户 `PATH`，但已经在运行的 SillyTavern 看不到新的 `PATH`，登录行一直显示“安装 Antigravity CLI”。现在 OMTP 在 Windows 上会额外查找 `%LOCALAPPDATA%\agy\bin`、`%USERPROFILE%\.local\bin`（Claude Code 原生安装）、`%APPDATA%\npm` 和 WinGet 链接目录，`PATH` 中带引号的目录也能识别。注意 Antigravity 桌面应用不提供 `agy`，需要另外安装 Antigravity CLI。更新时需要同时更新服务端插件（重新复制 `server-plugin` 到 `plugins/omtp` 并重启 SillyTavern）。
+
 ## 2.6.1
 
 ### 修复

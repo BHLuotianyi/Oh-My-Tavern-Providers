@@ -88,16 +88,21 @@ export function isSubscriptionCredential(apiKey) {
 
 /**
  * Install locations missing from a service manager's minimal PATH (systemd
- * user units, launchd agents) but used by the vendors' installers.
+ * user units, launchd agents) but used by the vendors' installers. On Windows
+ * they also cover a SillyTavern started before the installer added its folder
+ * to the user PATH: a running process never sees that change.
  * @param {Record<string, string|undefined>} env
  * @returns {string[]}
  */
 function fallbackDirs(env) {
     const home = os.homedir();
     if (process.platform === 'win32') {
+        const localAppData = env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
         return [
-            env.APPDATA ? path.join(env.APPDATA, 'npm') : '',
+            path.join(localAppData, 'agy', 'bin'),
             path.join(home, '.local', 'bin'),
+            env.APPDATA ? path.join(env.APPDATA, 'npm') : '',
+            path.join(localAppData, 'Microsoft', 'WinGet', 'Links'),
         ].filter(Boolean);
     }
     return [
@@ -131,8 +136,11 @@ function isExecutable(file) {
  */
 function searchPath(command, env) {
     const pathVar = env.PATH ?? env.Path ?? '';
-    const dirs = [...String(pathVar).split(path.delimiter), ...fallbackDirs(env)].filter(Boolean);
-    const exts = process.platform === 'win32'
+    const win = process.platform === 'win32';
+    // Windows PATH entries may be quoted ("C:\Program Files\x").
+    const entries = String(pathVar).split(path.delimiter).map((dir) => (win ? dir.replace(/^"(.*)"$/, '$1') : dir));
+    const dirs = [...entries, ...fallbackDirs(env)].filter(Boolean);
+    const exts = win
         ? String(env.PATHEXT || '.EXE;.CMD;.BAT;.COM').split(';').filter(Boolean)
         : [''];
     for (const dir of dirs) {
