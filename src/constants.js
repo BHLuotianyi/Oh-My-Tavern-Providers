@@ -16,8 +16,8 @@ export const SETTINGS_NAMESPACE = 'omtp';
  * written. Both are written by `tools/version.mjs` for the nightly and release
  * channels only; `tests/unit/version.test.mjs` keeps all copies in sync.
  */
-export const EXTENSION_VERSION = '2.6.2';
-export const EXTENSION_VERSION_CODE = 22;
+export const EXTENSION_VERSION = '2.6.2+nightly.20261216';
+export const EXTENSION_VERSION_CODE = 23;
 
 /** Base path of the optional server plugin routes. */
 export const API_BASE = '/api/plugins/omtp';
